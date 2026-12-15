@@ -15,9 +15,6 @@ export default defineNuxtConfig({
     "/gift-card": {
       redirect: { to: "/brands/smoothie-season/gift-card/", statusCode: 302 },
     },
-    "/brands/smoothie-season/gift-card": {
-      redirect: { to: "/brands/smoothie-season/gift-card/", statusCode: 302 },
-    },
   },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
