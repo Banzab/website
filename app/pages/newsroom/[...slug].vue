@@ -101,60 +101,26 @@
               {{ block.caption }}
             </figcaption>
           </figure>
-          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page.
-               It shows a clean cover with one play button; YouTube loads only after the click. -->
-          <figure v-else-if="youtubeId(block)" class="article-video my-10 md:my-12 md:-mx-12">
-            <div class="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-900">
+          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page -->
+          <figure v-else-if="youtubeId(block)" class="my-10">
+            <div class="aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
               <iframe
-                v-if="playingVideos[block._key]"
-                :src="`https://www.youtube-nocookie.com/embed/${youtubeId(block)}?autoplay=1&rel=0&playsinline=1`"
+                :src="youtubeEmbedUrl(youtubeId(block))"
                 :title="extractText(block)"
-                class="absolute inset-0 w-full h-full"
+                class="w-full h-full"
+                data-youtube-player
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen
               ></iframe>
-              <button
-                v-else
-                type="button"
-                class="group absolute inset-0 w-full h-full cursor-pointer"
-                :aria-label="`Play video: ${extractText(block)}`"
-                @click="playingVideos[block._key] = true"
-              >
-                <img
-                  :src="`https://i.ytimg.com/vi/${youtubeId(block)}/maxresdefault.jpg`"
-                  alt=""
-                  loading="lazy"
-                  class="absolute inset-0 w-full h-full object-cover"
-                  @load="onPosterLoad($event, youtubeId(block))"
-                  @error="onPosterError($event, youtubeId(block))"
-                />
-                <span
-                  class="absolute inset-0 bg-black/15 transition-colors duration-300 group-hover:bg-black/30"
-                ></span>
-                <span class="absolute inset-0 flex items-center justify-center">
-                  <span
-                    class="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-white shadow-lg transition-transform duration-300 group-hover:scale-105"
-                  >
-                    <svg
-                      class="h-6 w-6 md:h-7 md:w-7 translate-x-0.5 text-gray-900"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M8 5.14v13.72L19 12 8 5.14z" />
-                    </svg>
-                  </span>
-                </span>
-              </button>
             </div>
-            <figcaption class="mt-3 text-center text-xs font-light text-gray-400">
+            <figcaption class="text-xs text-gray-400 font-light mt-3 text-center">
               <a
                 :href="`https://www.youtube.com/watch?v=${youtubeId(block)}`"
                 target="_blank"
                 rel="noopener"
               >
-                Watch on YouTube
+                {{ extractText(block) }}
               </a>
             </figcaption>
           </figure>
@@ -280,29 +246,90 @@ function extractText(block) {
   return block.children.map((child) => child.text).join("");
 }
 
-// Videos the visitor has pressed play on, by block key.
-const playingVideos = reactive({});
+// The YouTube player is embedded directly, so one press plays the video.
+// enablejsapi lets the page ask the player to switch captions off (below).
+const YOUTUBE_ORIGIN = "https://www.youtube-nocookie.com";
+const siteOrigin = useRequestURL().origin;
 
-// YouTube answers a missing HD cover with a tiny grey placeholder instead of
-// an error, so fall back to the standard cover when that happens.
-function onPosterLoad(event, id) {
-  const img = event.target;
-  if (img.naturalWidth > 0 && img.naturalWidth <= 120) usePosterFallback(img, id);
+function youtubeEmbedUrl(id) {
+  const params = new URLSearchParams({
+    rel: "0",
+    playsinline: "1",
+    enablejsapi: "1",
+    origin: siteOrigin,
+  });
+  return `${YOUTUBE_ORIGIN}/embed/${id}?${params}`;
 }
 
-function onPosterError(event, id) {
-  usePosterFallback(event.target, id);
+// YouTube has no embed setting for "captions off", and switches them on by
+// itself for some viewers. So the page listens to the player and, whenever a
+// video starts, asks it to unload captions. Viewers can still turn them on
+// with the CC button. If YouTube ignores the request, nothing else changes.
+let youtubeHandshake = null;
+
+function postToPlayer(frame, message) {
+  try {
+    frame.contentWindow?.postMessage(JSON.stringify(message), YOUTUBE_ORIGIN);
+  } catch {
+    // The player is not ready to receive messages yet.
+  }
 }
 
-function usePosterFallback(img, id) {
-  const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  if (img.dataset.fallback) {
-    img.style.display = "none";
+function captionsOff(frame) {
+  const command = (func, args) =>
+    postToPlayer(frame, { event: "command", func, args, id: 1, channel: "widget" });
+  command("unloadModule", ["captions"]);
+  command("setOption", ["captions", "track", {}]);
+}
+
+function onYoutubeMessage(event) {
+  if (event.origin !== YOUTUBE_ORIGIN) return;
+  const frame = [...document.querySelectorAll("iframe[data-youtube-player]")].find(
+    (el) => el.contentWindow === event.source,
+  );
+  if (!frame) return;
+  let data;
+  try {
+    data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+  } catch {
     return;
   }
-  img.dataset.fallback = "1";
-  img.src = fallback;
+  if (!data || typeof data !== "object") return;
+  frame.dataset.youtubeReady = "1";
+  const state =
+    data.event === "onStateChange"
+      ? data.info
+      : data.event === "infoDelivery"
+        ? data.info?.playerState
+        : undefined;
+  // 1 = playing, 3 = buffering: captions load as playback starts.
+  if (state === 1 || state === 3) captionsOff(frame);
 }
+
+onMounted(() => {
+  window.addEventListener("message", onYoutubeMessage);
+  // Tell each player the page is listening, until it answers (about 20s at most).
+  let tries = 0;
+  youtubeHandshake = window.setInterval(() => {
+    const waiting = [
+      ...document.querySelectorAll("iframe[data-youtube-player]"),
+    ].filter((frame) => !frame.dataset.youtubeReady);
+    tries += 1;
+    if (!waiting.length || tries > 40) {
+      window.clearInterval(youtubeHandshake);
+      youtubeHandshake = null;
+      return;
+    }
+    waiting.forEach((frame) =>
+      postToPlayer(frame, { event: "listening", id: 1, channel: "widget" }),
+    );
+  }, 500);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("message", onYoutubeMessage);
+  if (youtubeHandshake) window.clearInterval(youtubeHandshake);
+});
 
 // Returns the YouTube video id when a paragraph is nothing but a link to a
 // YouTube video, so the article can show a player instead of a text link.
@@ -432,14 +459,5 @@ useHead({
 
 .article-content a:hover {
   color: #6b7280;
-}
-
-.article-content .article-video figcaption a {
-  color: #9ca3af;
-  text-decoration: none;
-}
-
-.article-content .article-video figcaption a:hover {
-  color: #111827;
 }
 </style>
