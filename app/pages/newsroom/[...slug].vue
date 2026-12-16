@@ -101,6 +101,29 @@
               {{ block.caption }}
             </figcaption>
           </figure>
+          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page -->
+          <figure v-else-if="youtubeId(block)" class="my-10">
+            <div class="aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
+              <iframe
+                :src="`https://www.youtube-nocookie.com/embed/${youtubeId(block)}?rel=0`"
+                :title="extractText(block)"
+                class="w-full h-full"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <figcaption class="text-xs text-gray-400 font-light mt-3 text-center">
+              <a
+                :href="`https://www.youtube.com/watch?v=${youtubeId(block)}`"
+                target="_blank"
+                rel="noopener"
+              >
+                {{ extractText(block) }}
+              </a>
+            </figcaption>
+          </figure>
           <!-- Normal paragraph -->
           <p
             v-else-if="block._type === 'block'"
@@ -221,6 +244,26 @@ const { data: relatedArticles } = await useSanityQuery(
 function extractText(block) {
   if (!block.children) return "";
   return block.children.map((child) => child.text).join("");
+}
+
+// Returns the YouTube video id when a paragraph is nothing but a link to a
+// YouTube video, so the article can show a player instead of a text link.
+function youtubeId(block) {
+  if (block._type !== "block" || !block.children) return null;
+  if (block.style && block.style !== "normal") return null;
+  if (block.listItem) return null;
+  const spans = block.children.filter((child) => (child.text || "").trim());
+  if (!spans.length) return null;
+  const link = (block.markDefs || []).find(
+    (def) =>
+      def._type === "link" &&
+      spans.every((child) => child.marks && child.marks.includes(def._key)),
+  );
+  if (!link || typeof link.href !== "string") return null;
+  const match = link.href.match(
+    /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
+  );
+  return match ? match[1] : null;
 }
 
 function renderBlock(block) {
