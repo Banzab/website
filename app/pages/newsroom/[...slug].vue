@@ -101,26 +101,60 @@
               {{ block.caption }}
             </figcaption>
           </figure>
-          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page -->
-          <figure v-else-if="youtubeId(block)" class="my-10">
-            <div class="aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
+          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page.
+               It shows a clean cover with one play button; YouTube loads only after the click. -->
+          <figure v-else-if="youtubeId(block)" class="article-video my-10 md:my-12 md:-mx-12">
+            <div class="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-900">
               <iframe
-                :src="`https://www.youtube-nocookie.com/embed/${youtubeId(block)}?rel=0`"
+                v-if="playingVideos[block._key]"
+                :src="`https://www.youtube-nocookie.com/embed/${youtubeId(block)}?autoplay=1&rel=0&playsinline=1`"
                 :title="extractText(block)"
-                class="w-full h-full"
-                loading="lazy"
+                class="absolute inset-0 w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen
               ></iframe>
+              <button
+                v-else
+                type="button"
+                class="group absolute inset-0 w-full h-full cursor-pointer"
+                :aria-label="`Play video: ${extractText(block)}`"
+                @click="playingVideos[block._key] = true"
+              >
+                <img
+                  :src="`https://i.ytimg.com/vi/${youtubeId(block)}/maxresdefault.jpg`"
+                  alt=""
+                  loading="lazy"
+                  class="absolute inset-0 w-full h-full object-cover"
+                  @load="onPosterLoad($event, youtubeId(block))"
+                  @error="onPosterError($event, youtubeId(block))"
+                />
+                <span
+                  class="absolute inset-0 bg-black/15 transition-colors duration-300 group-hover:bg-black/30"
+                ></span>
+                <span class="absolute inset-0 flex items-center justify-center">
+                  <span
+                    class="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-white shadow-lg transition-transform duration-300 group-hover:scale-105"
+                  >
+                    <svg
+                      class="h-6 w-6 md:h-7 md:w-7 translate-x-0.5 text-gray-900"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 5.14v13.72L19 12 8 5.14z" />
+                    </svg>
+                  </span>
+                </span>
+              </button>
             </div>
-            <figcaption class="text-xs text-gray-400 font-light mt-3 text-center">
+            <figcaption class="mt-3 text-center text-xs font-light text-gray-400">
               <a
                 :href="`https://www.youtube.com/watch?v=${youtubeId(block)}`"
                 target="_blank"
                 rel="noopener"
               >
-                {{ extractText(block) }}
+                Watch on YouTube
               </a>
             </figcaption>
           </figure>
@@ -244,6 +278,30 @@ const { data: relatedArticles } = await useSanityQuery(
 function extractText(block) {
   if (!block.children) return "";
   return block.children.map((child) => child.text).join("");
+}
+
+// Videos the visitor has pressed play on, by block key.
+const playingVideos = reactive({});
+
+// YouTube answers a missing HD cover with a tiny grey placeholder instead of
+// an error, so fall back to the standard cover when that happens.
+function onPosterLoad(event, id) {
+  const img = event.target;
+  if (img.naturalWidth > 0 && img.naturalWidth <= 120) usePosterFallback(img, id);
+}
+
+function onPosterError(event, id) {
+  usePosterFallback(event.target, id);
+}
+
+function usePosterFallback(img, id) {
+  const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  if (img.dataset.fallback) {
+    img.style.display = "none";
+    return;
+  }
+  img.dataset.fallback = "1";
+  img.src = fallback;
 }
 
 // Returns the YouTube video id when a paragraph is nothing but a link to a
@@ -374,5 +432,14 @@ useHead({
 
 .article-content a:hover {
   color: #6b7280;
+}
+
+.article-content .article-video figcaption a {
+  color: #9ca3af;
+  text-decoration: none;
+}
+
+.article-content .article-video figcaption a:hover {
+  color: #111827;
 }
 </style>
