@@ -274,7 +274,7 @@ const displayEmail = computed(
   () => contactPage.value?.email || "hello@banzab.com",
 );
 const displayLocation = computed(
-  () => contactPage.value?.location || "Erbil, Kurdistan Region",
+  () => contactPage.value?.location || "Erbil, Kurdistan Region, Iraq",
 );
 const displayPhone = computed(() => contactPage.value?.phone || null);
 
@@ -312,6 +312,16 @@ const form = reactive({
   subject: "",
   message: "",
 });
+
+// Links such as /contact?type=franchising open the form with that type chosen.
+const route = useRoute();
+const requestedType = String(route.query.type || "").toLowerCase();
+if (requestedType) {
+  const match = displayInquiryTypes.value.find((type) =>
+    String(type).toLowerCase().startsWith(requestedType),
+  );
+  if (match) form.type = match;
+}
 
 const submitting = ref(false);
 const submitted = ref(false);

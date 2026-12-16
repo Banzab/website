@@ -1,6 +1,6 @@
 <template>
-  <section class="section-sheet sheet-3">
-    <div class="sheet-content">
+  <section class="section-sheet">
+    <div class="bg-white">
       <div class="py-24 md:py-32 lg:py-40">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Header -->
@@ -8,12 +8,12 @@
             <p
               class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-6"
             >
-              {{ data?.whyBanzabEyebrow || "Why Banzab" }}
+              {{ data?.whyBanzabEyebrow || "Our approach" }}
             </p>
             <h2
               class="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-gray-900 mb-5 leading-tight"
             >
-              {{ data?.whyBanzabHeading || "What sets us apart" }}
+              {{ data?.whyBanzabHeading || "How we build." }}
             </h2>
             <p
               v-if="data?.whyBanzabSubtitle"
@@ -64,19 +64,19 @@ const props = defineProps({
 
 const fallbackPillars = [
   {
-    title: "Quality",
+    title: "Made and sourced by us",
     description:
-      "We never compromise on standards. Every product we bring to market is crafted with care, using the best ingredients and processes available.",
+      "We manufacture and import our own goods from eight countries, so we know what goes into each product.",
   },
   {
-    title: "Innovation",
+    title: "Proven in our own cafés",
     description:
-      "We bring fresh thinking to Kurdistan's F&B sector. From new product lines to modern retail experiences, we're always pushing forward.",
+      "Gravaa coffee is poured in our cafés and Pyarra sits on our shelves before we offer either to anyone else.",
   },
   {
-    title: "Rooted Locally",
+    title: "Built for regulars",
     description:
-      "Built in Kurdistan, for Kurdistan. We understand the market, the culture, and the people we serve — because we're part of it.",
+      "A rewards app is on its way, because the customers who come back are the ones we build for.",
   },
 ];
 

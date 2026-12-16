@@ -20,8 +20,7 @@
           <p
             class="text-gray-300 mb-8 max-w-md font-light leading-relaxed text-sm"
           >
-            Building exceptional companies that define industries through
-            innovation, quality, and sustainable growth.
+            Building food and beverage brands from Erbil since 2018.
           </p>
 
           <!-- Brand Logos -->
@@ -71,9 +70,20 @@
           </h4>
           <div class="space-y-4">
             <div>
-              <p class="text-gray-400 text-sm font-light">
-                Erbil, Kurdistan Region
+              <p class="text-gray-400 text-sm font-light leading-relaxed">
+                Spanish Village No. 272, Erbil,<br />
+                Kurdistan Region, Iraq
               </p>
+            </div>
+            <div>
+              <a
+                href="https://wa.me/9647504005558"
+                target="_blank"
+                rel="noopener"
+                class="text-gray-400 hover:text-white transition-colors duration-200 text-sm font-light"
+              >
+                WhatsApp +964 750 400 5558
+              </a>
             </div>
             <div>
               <a
@@ -113,7 +123,7 @@
           class="flex flex-col md:flex-row justify-between items-center gap-4"
         >
           <p class="text-gray-500 text-sm font-light">
-            &copy; {{ currentYear }} Banzab. All rights reserved.
+            &copy; {{ currentYear }} Banzab Co. All rights reserved.
           </p>
           <div class="flex space-x-6">
             <NuxtLink

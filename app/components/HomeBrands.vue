@@ -1,6 +1,6 @@
 <template>
-  <section class="section-sheet sheet-4">
-    <div class="sheet-content">
+  <section class="section-sheet">
+    <div class="bg-white">
       <div class="py-24 md:py-32 lg:py-40">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Header -->
@@ -8,19 +8,27 @@
             <p
               class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-6"
             >
-              Brands
+              {{ data?.brandsEyebrow || "Brands" }}
             </p>
             <h2
               class="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-gray-900 mb-5 leading-tight"
             >
-              Our companies
+              {{ data?.brandsHeading || "Three brands. One standard." }}
             </h2>
+            <p
+              class="text-base text-gray-500 font-light leading-relaxed max-w-xl mx-auto"
+            >
+              {{
+                data?.brandsSubtitle ||
+                "The café where you get your smoothie, the beans in its espresso machine and the snacks on its shelf all come from one company."
+              }}
+            </p>
           </div>
 
           <!-- Company Cards -->
-          <div v-if="companies?.length" class="space-y-8">
+          <div v-if="brandCards.length" class="space-y-8">
             <NuxtLink
-              v-for="company in companies"
+              v-for="company in brandCards"
               :key="company._id"
               :to="`/brands/${company.slug.current}`"
               class="group block"
@@ -62,13 +70,8 @@
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                       <span
-                        class="text-[11px] uppercase tracking-[0.15em] text-white/60 font-medium"
-                        >{{ company.category }}</span
-                      >
-                      <span class="w-1 h-1 rounded-full bg-white/30"></span>
-                      <span
-                        class="text-[11px] uppercase tracking-[0.15em] text-white/60 font-medium"
-                        >Since {{ company.founded }}</span
+                        class="text-[11px] uppercase tracking-[0.15em] text-white/70 font-medium"
+                        >{{ company.homeLabel }}</span
                       >
                     </div>
                     <div
@@ -94,12 +97,12 @@
                     <h3
                       class="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-tight mb-3"
                     >
-                      {{ company.name }}
+                      {{ company.homeName }}
                     </h3>
                     <p
                       class="text-sm md:text-base text-white/70 font-light leading-relaxed max-w-lg"
                     >
-                      {{ company.tagline }}
+                      {{ company.homeText }}
                     </p>
                   </div>
                 </div>
@@ -113,7 +116,7 @@
               to="/brands"
               class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
             >
-              <span>View All Companies</span>
+              <span>View all brands</span>
               <svg
                 class="w-4 h-4"
                 fill="none"
@@ -139,6 +142,33 @@
 import { useSanityQuery } from "~/composables/useSanity";
 import { urlFor } from "~/utils/sanity";
 
+defineProps({
+  data: { type: Object, default: null },
+});
+
+// Home page wording for each brand card, in the order the brands are presented.
+// A brand without an entry here falls back to its own name, category and tagline.
+const homeCopy = {
+  "smoothie-season": {
+    order: 1,
+    name: "Smoothie Season",
+    label: "Smoothies, coffee & shakes",
+    text: "A café brand founded on smoothies, with coffee, matcha and protein shakes beside them. Twelve cafés open or under construction.",
+  },
+  gravaa: {
+    order: 2,
+    name: "Gravaa",
+    label: "Coffee & matcha",
+    text: "Our coffee and matcha brand. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
+  },
+  pyarra: {
+    order: 3,
+    name: "Pyarra",
+    label: "Packaged snacks",
+    text: "Snacks for the café, the gym and the way to work: ten bars, two granolas and four 60 ml shots.",
+  },
+};
+
 const { data: companies } = await useSanityQuery(
   "home-brands",
   `*[_type == "brand"] | order(sortOrder asc) {
@@ -152,6 +182,21 @@ const { data: companies } = await useSanityQuery(
     cardColor,
     cardOverlayIntensity
   }`,
+);
+
+const brandCards = computed(() =>
+  (companies.value || [])
+    .map((company, index) => {
+      const copy = homeCopy[company.slug?.current] || {};
+      return {
+        ...company,
+        homeOrder: copy.order ?? 10 + index,
+        homeName: copy.name || company.name,
+        homeLabel: copy.label || company.category,
+        homeText: copy.text || company.tagline,
+      };
+    })
+    .sort((a, b) => a.homeOrder - b.homeOrder),
 );
 
 function cardBackground(company) {
