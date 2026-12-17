@@ -4,7 +4,8 @@
 // name, category and tagline from the content system.
 export const brandCopy = {
   "smoothie-season": {
-    photo: "card-smoothie-season",
+    photo: "card",
+    logo: "/logos/smoothie-season-on-dark.png",
     order: 1,
     name: "Smoothie Season",
     label: "Smoothies, coffee & shakes",
@@ -14,7 +15,7 @@ export const brandCopy = {
       "Smoothie Season is a café brand from Erbil, Iraq: smoothies, coffee, matcha and protein shakes made when you order. 12 cafés open or under construction.",
   },
   gravaa: {
-    photo: "card-gravaa",
+    photo: "card",
     order: 2,
     name: "Gravaa",
     label: "Coffee & matcha",
@@ -24,7 +25,7 @@ export const brandCopy = {
       "Gravaa is the coffee and matcha brand of Banzab Co. in Erbil, Iraq. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
   },
   pyarra: {
-    photo: "card-pyarra",
+    photo: "card",
     order: 3,
     name: "Pyarra",
     label: "Packaged snacks",
@@ -47,42 +48,11 @@ export function presentBrands(brands, translated) {
         displayName: copy.name || brand.name,
         displayLabel: copy.label || brand.category,
         displayText: copy.text || brand.tagline,
-        // The card photo kept with the site (public/photos), if this brand has one.
+        // The card photo kept with the site (public/photos/brands/<brand>/), if this brand has one.
         displayPhoto: copy.photo || null,
+        // The full logo for dark backgrounds kept with the site (public/logos), if there is one.
+        displayLogo: copy.logo || null,
       };
     })
     .sort((a, b) => a.displayOrder - b.displayOrder);
-}
-
-function adjustBrightness(hex, amount) {
-  const num = parseInt(hex.replace("#", ""), 16);
-  const clamp = (value) => Math.max(0, Math.min(255, value + amount));
-  const r = clamp(num >> 16);
-  const g = clamp((num >> 8) & 0xff);
-  const b = clamp(num & 0xff);
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
-}
-
-// Background for a card with no photo.
-export function brandCardBackground(brand) {
-  if (brand.cardImage) return {};
-  const hex = brand.cardColor?.hex || "#1a1a2e";
-  return {
-    background: `linear-gradient(135deg, ${hex} 0%, ${adjustBrightness(hex, -30)} 50%, #111827 100%)`,
-  };
-}
-
-// Shade over the card so the words stay readable. Over a photo it is a short
-// dark fade at the top and the bottom, where the words sit, and the middle of
-// the photo is left as it was taken.
-export function brandCardOverlay(brand) {
-  if (brand.displayPhoto || brand.cardImage) {
-    return {
-      background:
-        "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 32%, rgba(0,0,0,0) 62%), linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 22%)",
-    };
-  }
-  return {
-    background: "linear-gradient(to top, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.12) 50%, transparent 100%)",
-  };
 }

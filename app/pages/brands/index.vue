@@ -6,13 +6,11 @@
 
     <!-- Brands -->
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
-      <div v-if="brandCards.length" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+      <div v-if="brandCards.length" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         <BrandCard
-          v-for="(brand, index) in brandCards"
+          v-for="brand in brandCards"
           :key="brand._id"
           :brand="brand"
-          :size="index === 0 ? 'feature' : 'half'"
-          :class="index === 0 ? 'md:col-span-2' : ''"
           heading-tag="h2"
           show-logo
         />

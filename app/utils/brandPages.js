@@ -3,8 +3,9 @@
 // site. Product ranges and products still come from the content system.
 //
 // Photos are in public/photos/brands/<brand>/, as <name>-640.jpg and
-// <name>-1280.jpg for upright tiles, and <name>-1100.jpg and <name>-2000.jpg
-// for the wide photo at the top.
+// <name>-1280.jpg for upright photos (4:5), and <name>-1100.jpg and
+// <name>-2000.jpg for wide ones (3:2). Each brand's `card` photo is the one on
+// its card on the home page and the Brands page.
 
 export const brandPages = {
   "smoothie-season": {
@@ -18,7 +19,7 @@ export const brandPages = {
     ],
     hero: {
       photo: "storefront",
-      alt: "A Smoothie Season café in Erbil at night, with guests at the tables inside",
+      alt: "A Smoothie Season café in Erbil at night, its sign lit above the counter",
     },
     about: {
       heading: "It started with one kiosk.",
@@ -40,8 +41,8 @@ export const brandPages = {
       label: "Cafés",
       heading: "Seven cafés in Erbil.",
       text: "Each name opens the café in Google Maps.",
-      photo: "kiosk-night",
-      photoAlt: "The Smoothie Season kiosk at 32 Park in Erbil at night",
+      photo: "kiosk-dusk",
+      photoAlt: "The Smoothie Season kiosk at 32 Park in Erbil at dusk",
       open: [
         { name: "Erbil Avenue", mapUrl: "https://share.google/28LY1XRJCq9xWWrOI" },
         { name: "32 Park", mapUrl: "https://share.google/hNpGSTVyHRbYWWsi8" },
@@ -117,7 +118,7 @@ export const brandPages = {
       { photo: "cups", alt: "Cups of coffee seen from above on a steel counter" },
       { photo: "iced-lattes", alt: "Two iced lattes on a steel table" },
       { photo: "stacked-cups", alt: "Coffee poured into a stack of cups" },
-      { photo: "matcha-pour", alt: "Matcha poured into a white cup" },
+      { photo: "iced-matcha", alt: "Iced matcha seen from above" },
       { photo: "matcha-tin", alt: "A tin of Gravaa ceremonial grade matcha" },
       { photo: "cup-in-hand", alt: "A guest holding a cup and saucer" },
     ],

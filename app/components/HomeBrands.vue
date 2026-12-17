@@ -26,7 +26,7 @@
           </div>
 
           <!-- Brand cards -->
-          <div v-if="brandCards.length" class="space-y-8">
+          <div v-if="brandCards.length" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             <BrandCard
               v-for="brand in brandCards"
               :key="brand._id"

@@ -41,10 +41,10 @@
         v-bind="photo(page.hero.photo, 'wide')"
         sizes="(min-width: 1152px) 1088px, 100vw"
         width="2000"
-        height="1125"
+        height="1333"
         fetchpriority="high"
         :alt="page.hero.alt"
-        class="w-full aspect-[4/3] md:aspect-[16/9] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
+        class="w-full aspect-[3/2] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
       />
     </div>
 
@@ -186,10 +186,10 @@
             v-bind="photo(page.cafes.photo, 'wide')"
             sizes="(min-width: 1024px) 340px, 100vw"
             width="2000"
-            height="1125"
+            height="1333"
             loading="lazy"
             :alt="page.cafes.photoAlt"
-            class="w-full aspect-[16/9] object-cover rounded-2xl bg-gray-900"
+            class="w-full aspect-[3/2] object-cover rounded-2xl bg-gray-900"
           />
           <p class="mt-4 text-sm text-gray-500 font-light leading-relaxed">{{ page.cafes.next }}</p>
         </div>
