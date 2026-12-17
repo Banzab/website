@@ -1,10 +1,30 @@
 import nodemailer from "nodemailer";
 
-const GMAIL_ADDRESS = "contact@banzab.com";
+// Enquiries are delivered to the shared contact address. That address is a
+// Google Group, and a group has no sign-in of its own, so the site signs in to
+// Gmail as a real mailbox (GMAIL_USER) and sends to the group from there.
+const CONTACT_ADDRESS = "contact@banzab.com";
+
+const clean = (value: unknown) => String(value ?? "").trim();
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  const { type, firstName, lastName, email, phone, company, subject, message } = body;
+  const body = (await readBody(event)) || {};
+  const type = clean(body.type);
+  const firstName = clean(body.firstName);
+  const lastName = clean(body.lastName);
+  const email = clean(body.email);
+  const phone = clean(body.phone);
+  const company = clean(body.company);
+  const subject = clean(body.subject).replace(/[\r\n]+/g, " ");
+  const message = clean(body.message);
 
   if (!firstName || !email || !message) {
     throw createError({
@@ -13,10 +33,15 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // Read the mail password when the request runs, and drop any spaces: Google
-  // shows app passwords in four groups, so a saved value may contain spaces that are not part of it.
-  const gmailAppPassword = String(
-    process.env.GMAIL_APP_PASSWORD || useRuntimeConfig().gmailAppPassword || "",
+  const config = useRuntimeConfig();
+
+  // The mailbox the site signs in as. Read when the request runs.
+  const gmailUser = clean(process.env.GMAIL_USER || config.gmailUser) || CONTACT_ADDRESS;
+
+  // Drop any spaces from the app password: Google shows it in four groups, so a
+  // saved value may contain spaces that are not part of it.
+  const gmailAppPassword = clean(
+    process.env.GMAIL_APP_PASSWORD || config.gmailAppPassword,
   ).replace(/\s+/g, "");
 
   const fullName = [firstName, lastName].filter(Boolean).join(" ");
@@ -26,26 +51,26 @@ export default defineEventHandler(async (event) => {
     port: 465,
     secure: true,
     auth: {
-      user: GMAIL_ADDRESS,
+      user: gmailUser,
       pass: gmailAppPassword,
     },
   });
 
   try {
     await transporter.sendMail({
-      from: `"${fullName}" <${GMAIL_ADDRESS}>`,
-      replyTo: email,
-      to: GMAIL_ADDRESS,
+      from: { name: `${fullName} via banzab.com`, address: gmailUser },
+      replyTo: { name: fullName, address: email },
+      to: CONTACT_ADDRESS,
       subject: subject || `Contact form message from ${fullName}`,
       text: `Name: ${fullName}\nEmail: ${email}\nType: ${type || "N/A"}\nPhone: ${phone || "N/A"}\nCompany: ${company || "N/A"}\n\n${message}`,
       html: `
-        <p><strong>Name:</strong> ${fullName}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        ${type ? `<p><strong>Inquiry Type:</strong> ${type}</p>` : ""}
-        ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ""}
-        ${company ? `<p><strong>Company:</strong> ${company}</p>` : ""}
+        <p><strong>Name:</strong> ${escapeHtml(fullName)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        ${type ? `<p><strong>Inquiry Type:</strong> ${escapeHtml(type)}</p>` : ""}
+        ${phone ? `<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>` : ""}
+        ${company ? `<p><strong>Company:</strong> ${escapeHtml(company)}</p>` : ""}
         <hr />
-        <p>${message.replace(/\n/g, "<br>")}</p>
+        <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
       `,
     });
 

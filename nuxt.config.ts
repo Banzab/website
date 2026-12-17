@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     gmailAppPassword: process.env.GMAIL_APP_PASSWORD || "",
+    gmailUser: process.env.GMAIL_USER || "",
   },
   app: {
     head: {
