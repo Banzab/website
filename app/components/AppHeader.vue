@@ -50,68 +50,135 @@
           </NuxtLink>
         </div>
 
-        <!-- Mobile menu button -->
+        <!-- Phone menu button -->
         <div class="md:hidden">
           <button
-            @click="mobileMenuOpen = !mobileMenuOpen"
-            class="focus:outline-none p-2 text-gray-900"
+            type="button"
+            class="focus:outline-none p-2 -mr-2 text-gray-900"
+            aria-label="Open menu"
+            aria-controls="phone-menu"
+            :aria-expanded="mobileMenuOpen"
+            @click="mobileMenuOpen = true"
           >
-            <div
-              class="w-6 h-6 flex flex-col justify-center items-center space-y-1"
-            >
-              <span
-                :class="[
-                  'block w-6 h-0.5 bg-current transition-transform duration-200',
-                  mobileMenuOpen ? 'rotate-45 translate-y-1.5' : '',
-                ]"
-              ></span>
-              <span
-                :class="[
-                  'block w-6 h-0.5 bg-current transition-opacity duration-200',
-                  mobileMenuOpen ? 'opacity-0' : '',
-                ]"
-              ></span>
-              <span
-                :class="[
-                  'block w-6 h-0.5 bg-current transition-transform duration-200',
-                  mobileMenuOpen ? '-rotate-45 -translate-y-1.5' : '',
-                ]"
-              ></span>
-            </div>
+            <span class="w-6 h-6 flex flex-col justify-center items-center space-y-1.5">
+              <span class="block w-6 h-0.5 bg-current"></span>
+              <span class="block w-6 h-0.5 bg-current"></span>
+              <span class="block w-6 h-0.5 bg-current"></span>
+            </span>
           </button>
         </div>
       </div>
+    </div>
 
-      <!-- Mobile Navigation -->
-      <div
-        :class="[
-          'md:hidden transition-all duration-300 overflow-hidden',
-          mobileMenuOpen ? 'max-h-screen pb-6' : 'max-h-0',
-        ]"
-      >
-        <div class="pt-6 space-y-4 border-t border-gray-200">
-          <NuxtLink
-            v-for="item in navigation"
-            :key="item.name"
-            :to="item.href"
-            @click="mobileMenuOpen = false"
-            class="block text-base font-medium tracking-tight transition-opacity duration-200 uppercase py-2 hover:opacity-70 text-gray-900"
-            active-class="opacity-100"
-          >
-            {{ item.name }}
-          </NuxtLink>
-          <div class="pt-4">
+    <!-- Phone menu: a full-screen sheet, so it never sits on top of page content -->
+    <Teleport to="body">
+      <Transition name="phone-menu">
+        <div
+          v-if="mobileMenuOpen"
+          id="phone-menu"
+          class="md:hidden fixed inset-0 z-[100] bg-white flex flex-col overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          @keydown.esc="mobileMenuOpen = false"
+        >
+          <!-- Same top row as the page header: logo left, close right -->
+          <div class="w-[92%] max-w-[1280px] mx-auto flex-shrink-0">
+            <div
+              class="flex justify-between items-center h-16 border-b border-gray-100"
+            >
+              <NuxtLink to="/" class="block" @click="mobileMenuOpen = false">
+                <img
+                  v-if="logoUrl"
+                  :src="logoUrl"
+                  alt="Banzab"
+                  class="h-7 w-auto"
+                />
+                <span
+                  v-else
+                  class="text-xl font-medium tracking-tight text-gray-900"
+                >
+                  Banzab
+                </span>
+              </NuxtLink>
+              <button
+                ref="closeButton"
+                type="button"
+                class="focus:outline-none p-2 -mr-2 text-gray-900"
+                aria-label="Close menu"
+                @click="mobileMenuOpen = false"
+              >
+                <span class="relative block w-6 h-6">
+                  <span
+                    class="absolute left-0 top-1/2 block w-6 h-0.5 -mt-px bg-current rotate-45"
+                  ></span>
+                  <span
+                    class="absolute left-0 top-1/2 block w-6 h-0.5 -mt-px bg-current -rotate-45"
+                  ></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pages -->
+          <div class="w-[92%] max-w-[1280px] mx-auto flex-1 pt-4">
+            <NuxtLink
+              v-for="item in menuLinks"
+              :key="item.name"
+              :to="item.href"
+              class="flex items-center justify-between py-5 border-b border-gray-100 text-3xl font-light tracking-tight text-gray-900"
+              active-class="!text-gray-400"
+              @click="mobileMenuOpen = false"
+            >
+              <span>{{ item.name }}</span>
+              <svg
+                class="w-5 h-5 text-gray-300"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </NuxtLink>
+          </div>
+
+          <!-- Contact -->
+          <div class="w-[92%] max-w-[1280px] mx-auto flex-shrink-0 pt-10 pb-8">
             <NuxtLink
               to="/contact"
+              class="block text-center bg-gray-900 text-white px-6 py-4 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
               @click="mobileMenuOpen = false"
-              class="block text-center bg-gray-900 text-white px-6 py-3 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
             >
               Get in touch
             </NuxtLink>
+            <div
+              class="mt-6 flex flex-col items-center gap-2 text-sm font-light text-gray-500"
+            >
+              <a
+                href="https://wa.me/9647504005558"
+                target="_blank"
+                rel="noopener"
+                class="hover:text-gray-900 transition-colors"
+              >
+                WhatsApp +964 750 400 5558
+              </a>
+              <a
+                href="mailto:contact@banzab.com"
+                class="hover:text-gray-900 transition-colors"
+              >
+                contact@banzab.com
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </Transition>
+    </Teleport>
   </nav>
 </template>
 
@@ -128,7 +195,25 @@ const navigation = [
   { name: "Our Story", href: "/about" },
 ];
 
+// The phone menu also offers the home page, since the logo is its only other link.
+const menuLinks = [{ name: "Home", href: "/" }, ...navigation];
+
 const isHomePage = computed(() => route.path === "/");
+const closeButton = ref(null);
+
+// While the menu is open the page behind it must not scroll.
+watch(mobileMenuOpen, async (open) => {
+  if (!import.meta.client) return;
+  document.documentElement.style.overflow = open ? "hidden" : "";
+  if (open) {
+    await nextTick();
+    closeButton.value?.focus();
+  }
+});
+
+onBeforeUnmount(() => {
+  if (import.meta.client) document.documentElement.style.overflow = "";
+});
 
 const { data: settings } = await useSanityQuery(
   "site-settings-header",
@@ -152,3 +237,18 @@ watch(
   },
 );
 </script>
+
+<style>
+.phone-menu-enter-active,
+.phone-menu-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.phone-menu-enter-from,
+.phone-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+</style>
