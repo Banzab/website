@@ -26,6 +26,22 @@
           after the hill that looks over that water.
         </p>
       </div>
+      <!-- Where it started: the first kiosk -->
+      <figure class="mt-10 md:mt-12">
+        <img
+          src="/photos/first-kiosk-32-park-1600.jpg"
+          srcset="/photos/first-kiosk-32-park-800.jpg 800w, /photos/first-kiosk-32-park-1600.jpg 1600w"
+          sizes="(min-width: 1024px) 720px, 100vw"
+          width="1600"
+          height="1144"
+          loading="lazy"
+          alt="The first Smoothie Season kiosk at 32 Park in Erbil, at dusk"
+          class="w-full rounded-2xl"
+        />
+        <figcaption class="mt-3 text-sm font-light text-gray-400">
+          {{ L.kioskCaption ?? "The first Smoothie Season kiosk at 32 Park in Erbil, since remodelled." }}
+        </figcaption>
+      </figure>
     </PageSection>
 
     <!-- Founder -->

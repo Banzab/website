@@ -38,6 +38,22 @@
       </dl>
     </div>
 
+    <!-- The cafés as they are today -->
+    <div class="max-w-6xl mx-auto px-6 md:px-8 mt-6 md:mt-8 mb-2 grid grid-cols-3 gap-2 md:gap-4">
+      <img
+        v-for="photo in photos"
+        :key="photo.file"
+        :src="`/photos/${photo.file}-1000.jpg`"
+        :srcset="`/photos/${photo.file}-500.jpg 500w, /photos/${photo.file}-1000.jpg 1000w`"
+        sizes="(min-width: 1024px) 380px, 33vw"
+        width="1000"
+        height="1250"
+        loading="lazy"
+        :alt="photo.alt"
+        class="aspect-[4/5] w-full object-cover rounded-xl md:rounded-2xl"
+      />
+    </div>
+
     <PageSection :label="t.why.label" :title="t.why.title" :text="t.why.text">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
         <div v-for="item in t.why.items" :key="item.title">
@@ -227,6 +243,12 @@ const t = franchiseCopy[locale.value.code] || franchiseCopy.en;
 const rtl = isRtl.value;
 const arrow = rtl ? "←" : "→";
 const path = "/franchising";
+
+const photos = [
+  { file: "cafe-interior", alt: "Inside a Smoothie Season café" },
+  { file: "barista-latte-art", alt: "A Smoothie Season barista pouring latte art" },
+  { file: "cafe-guests", alt: "Guests at a table outside a Smoothie Season café" },
+];
 
 const textFields = [
   { key: "name", type: "text", required: true, autocomplete: "name" },
