@@ -13,7 +13,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const { gmailAppPassword } = useRuntimeConfig();
+  // Read the mail password when the request runs, and drop any spaces: Google
+  // shows app passwords in four groups, and a value pasted with the spaces is refused.
+  const gmailAppPassword = String(
+    process.env.GMAIL_APP_PASSWORD || useRuntimeConfig().gmailAppPassword || "",
+  ).replace(/\s+/g, "");
 
   const fullName = [firstName, lastName].filter(Boolean).join(" ");
 

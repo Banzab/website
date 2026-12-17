@@ -162,10 +162,27 @@
         <!-- Left empty by people; filled by automated spam -->
         <input v-model="form.website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
 
-        <p v-if="failed" class="text-sm text-red-700" role="alert">
-          Your enquiry could not be sent. Please try again, or write to us on
-          WhatsApp or at contact@banzab.com.
-        </p>
+        <div v-if="failed" class="rounded-2xl bg-stone-50 p-6" role="alert">
+          <p class="text-sm text-gray-900 font-light mb-4">
+            {{ failedText }}
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a
+              :href="whatsappLink"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center h-10 bg-gray-900 text-white px-5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
+            >
+              Send on WhatsApp
+            </a>
+            <a
+              :href="mailLink"
+              class="inline-flex items-center h-10 border border-gray-300 text-gray-900 px-5 text-sm font-medium hover:border-gray-900 transition-colors rounded-full"
+            >
+              Send by email
+            </a>
+          </div>
+        </div>
 
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
@@ -272,6 +289,34 @@ const form = reactive({
 const sending = ref(false);
 const sent = ref(false);
 const failed = ref(false);
+
+// If the page cannot send the enquiry, the visitor can still send what they
+// typed in one tap, through their own WhatsApp or email app.
+const failedText =
+  "Your enquiry could not be sent from this page. Nothing is lost: send it in one tap instead.";
+const enquiryText = computed(() =>
+  [
+    "Franchise enquiry",
+    `Name: ${form.name}`,
+    `Phone: ${form.phone}`,
+    `Email: ${form.email}`,
+    form.company ? `Company: ${form.company}` : "",
+    `Target city: ${form.city}`,
+    form.investment ? `Available investment range: ${form.investment}` : "",
+    `Sites to propose: ${form.sites}`,
+    "",
+    form.experience,
+  ]
+    .filter((line, index) => line || index === 8)
+    .join("\n"),
+);
+const whatsappLink = computed(
+  () => `https://wa.me/9647504005558?text=${encodeURIComponent(enquiryText.value)}`,
+);
+const mailLink = computed(
+  () =>
+    `mailto:contact@banzab.com?subject=${encodeURIComponent(`Franchise enquiry: ${form.city}`)}&body=${encodeURIComponent(enquiryText.value)}`,
+);
 
 // Sends the enquiry through the same mail route as the contact form.
 async function submit() {

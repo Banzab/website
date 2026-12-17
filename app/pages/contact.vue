@@ -217,11 +217,30 @@
         </p>
       </div>
 
-      <!-- Not sent -->
-      <p v-if="failed" class="mt-6 text-sm text-red-700" role="alert">
-        Your message could not be sent. Please try again, or write to us on
-        WhatsApp or at {{ displayEmail }}.
-      </p>
+      <!-- Not sent: offer the same message through the visitor's own WhatsApp or email -->
+      <div class="mt-6">
+        <div v-if="failed" class="rounded-2xl bg-stone-50 p-6" role="alert">
+          <p class="text-sm text-gray-900 font-light mb-4">
+            {{ failedText }}
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a
+              :href="whatsappLink"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center h-10 bg-gray-900 text-white px-5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
+            >
+              Send on WhatsApp
+            </a>
+            <a
+              :href="mailLink"
+              class="inline-flex items-center h-10 border border-gray-300 text-gray-900 px-5 text-sm font-medium hover:border-gray-900 transition-colors rounded-full"
+            >
+              Send by email
+            </a>
+          </div>
+        </div>
+      </div>
     </PageSection>
 
     <PageClosing
@@ -309,6 +328,31 @@ if (requestedType) {
   );
   if (match) form.type = match;
 }
+
+// If the page cannot send the message, the visitor can still send what they
+// typed in one tap, through their own WhatsApp or email app.
+const failedText =
+  "Your message could not be sent from this page. Nothing is lost: send it in one tap instead.";
+const messageText = computed(() =>
+  [
+    form.type ? `About: ${form.type}` : "",
+    `Name: ${[form.firstName, form.lastName].filter(Boolean).join(" ")}`,
+    `Email: ${form.email}`,
+    form.phone ? `Phone: ${form.phone}` : "",
+    form.company ? `Company: ${form.company}` : "",
+    "",
+    form.message,
+  ]
+    .filter((line, index) => line || index === 5)
+    .join("\n"),
+);
+const whatsappLink = computed(
+  () => `https://wa.me/${whatsappNumber.value}?text=${encodeURIComponent(messageText.value)}`,
+);
+const mailLink = computed(
+  () =>
+    `mailto:${displayEmail.value}?subject=${encodeURIComponent(form.subject || "Message from banzab.com")}&body=${encodeURIComponent(messageText.value)}`,
+);
 
 const submitting = ref(false);
 const submitted = ref(false);
