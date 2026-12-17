@@ -2,7 +2,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
   fonts: {
-    families: [{ name: "Poppins", provider: "google", weights: [300, 400, 500] }],
+    families: [
+      { name: "Poppins", provider: "google", weights: [300, 400, 500] },
+      // Arabic and Kurdish text (the same typeface as the gift card page)
+      { name: "Vazirmatn", provider: "google", weights: [300, 400, 500] },
+    ],
   },
   runtimeConfig: {
     gmailAppPassword: process.env.GMAIL_APP_PASSWORD || "",
@@ -12,6 +16,11 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: "en" },
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+      // Proves ownership of the site to Google Search Console. The code is not
+      // a secret; it is set as GOOGLE_SITE_VERIFICATION in the hosting settings.
+      meta: process.env.GOOGLE_SITE_VERIFICATION
+        ? [{ name: "google-site-verification", content: process.env.GOOGLE_SITE_VERIFICATION }]
+        : [],
     },
   },
   // Smoothie Season gift card page (static file in public/brands/smoothie-season/gift-card/).

@@ -73,6 +73,35 @@ html {
   border-color: #020000;
 }
 
+/* Arabic and Kurdish pages. Their letters join, so the spacing between letters
+   used for Latin headings and labels is switched off, and lines get more room. */
+.script-arabic {
+  /* Poppins has no Arabic letters, so it draws only the Latin words and the
+     numbers (as on the rest of the site) and Vazirmatn draws everything else. */
+  font-family: "Poppins", "Vazirmatn", Tahoma, sans-serif;
+}
+.script-arabic,
+.script-arabic * {
+  letter-spacing: normal !important;
+}
+.script-arabic h1 > span:last-child {
+  line-height: 1.3;
+}
+.script-arabic h2,
+.script-arabic h3,
+.script-arabic summary {
+  line-height: 1.5;
+}
+/* Arabic script reads smaller than Latin at the same size. */
+.script-arabic .text-xs,
+.script-arabic .form-label {
+  font-size: 0.8125rem;
+}
+.script-arabic .text-sm,
+.script-arabic .form-input {
+  font-size: 0.9375rem;
+}
+
 /* Lenis Smooth Scroll Styles */
 html.lenis,
 html.lenis body {

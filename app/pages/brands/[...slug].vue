@@ -32,6 +32,8 @@
 </template>
 
 <script setup>
+import { missingPageHead } from "~/utils/seo";
+
 const route = useRoute();
 
 const slugParts = computed(() => {
@@ -39,4 +41,10 @@ const slugParts = computed(() => {
   if (route.params.slug) return [route.params.slug];
   return [];
 });
+
+// Addresses deeper than brand / category / product have no page behind them.
+if (slugParts.value.length === 0 || slugParts.value.length > 3) {
+  usePageStatus({ missing: true, failed: false });
+  useHead(missingPageHead());
+}
 </script>

@@ -292,6 +292,33 @@
       </div>
     </div>
 
+    <!-- Franchising: Smoothie Season is the brand we franchise -->
+    <div
+      v-if="brandSlug === 'smoothie-season'"
+      class="max-w-6xl mx-auto px-6 md:px-8 mb-12 md:mb-16"
+    >
+      <div
+        class="border-t border-b border-gray-200 py-8 md:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+      >
+        <div>
+          <h2 class="text-2xl md:text-3xl font-light text-gray-900 tracking-tight mb-2">
+            Bring Smoothie Season to your city.
+          </h2>
+          <p class="text-base text-gray-500 font-light leading-relaxed max-w-xl">
+            We work with local operators who fund and run their own cafés, with
+            our recipes, supply and training behind them.
+          </p>
+        </div>
+        <NuxtLink
+          to="/franchising"
+          class="inline-flex items-center gap-3 flex-shrink-0 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
+        >
+          <span>Smoothie Season franchise</span>
+          <span aria-hidden="true">→</span>
+        </NuxtLink>
+      </div>
+    </div>
+
     <!-- CTA -->
     <div
       v-if="company.ctaHeading"
@@ -379,6 +406,8 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { urlFor } from "~/utils/sanity";
+import { brandCopy } from "~/utils/brands";
+import { SITE_URL, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
 
 const props = defineProps({
   brandSlug: {
@@ -387,7 +416,7 @@ const props = defineProps({
   },
 });
 
-const { data: company } = await useSanityQuery(
+const { data: company, error: loadError } = await useSanityQuery(
   `brand-${props.brandSlug}`,
   `*[_type == "brand" && slug.current == $slug][0] {
     _id,
@@ -439,17 +468,37 @@ const isExternalCtaLink = computed(() => {
   return link.startsWith("http://") || link.startsWith("https://");
 });
 
-useHead({
-  title: computed(() =>
-    company.value
-      ? `${company.value.name} - Banzab Brands`
-      : "Company Not Found - Banzab",
-  ),
-  meta: computed(() => [
-    {
-      name: "description",
-      content: company.value ? company.value.description : "Company not found",
-    },
-  ]),
+// Search and sharing tags. The title and description come from the shared
+// brand copy, so the page is described the same way everywhere.
+const brandSeo = computed(() => brandCopy[props.brandSlug] || {});
+
+usePageStatus({ missing: !company.value, failed: Boolean(loadError.value) });
+
+useHead(() => {
+  if (!company.value) return missingPageHead();
+  const name = company.value.name;
+  const path = `/brands/${props.brandSlug}`;
+  const description = brandSeo.value.seoDescription || company.value.description;
+  return {
+    ...pageHead({
+      title: brandSeo.value.seoTitle || `${name} | Banzab Co.`,
+      description,
+      path,
+    }),
+    script: [
+      jsonLd({
+        "@type": "Brand",
+        name,
+        url: `${SITE_URL}${path}`,
+        description,
+        ...(company.value.instagramUrl ? { sameAs: [company.value.instagramUrl] } : {}),
+      }),
+      breadcrumbLd([
+        { name: "Banzab Co.", path: "/" },
+        { name: "Brands", path: "/brands" },
+        { name, path },
+      ]),
+    ],
+  };
 });
 </script>

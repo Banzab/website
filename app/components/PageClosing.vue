@@ -16,7 +16,7 @@
         >
           <span>{{ link.label }}</span>
           <svg
-            class="w-4 h-4"
+            class="w-4 h-4 rtl:rotate-180"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

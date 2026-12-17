@@ -4,7 +4,15 @@ const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
 
-const fixedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact", "/privacy", "/brands/smoothie-season/gift-card/"];
+const fixedPages = ["/", "/brands", "/newsroom", "/about", "/contact", "/privacy", "/brands/smoothie-season/gift-card/"];
+
+// The franchising page exists in three languages. Each version lists the others,
+// so search engines show the right one to each reader.
+const franchisePages = [
+  { hreflang: "en", path: "/franchising" },
+  { hreflang: "ckb", path: "/ku/franchising" },
+  { hreflang: "ar", path: "/ar/franchising" },
+];
 
 export default defineEventHandler(async (event) => {
   let brands: string[] = [];
@@ -30,13 +38,26 @@ export default defineEventHandler(async (event) => {
   const entry = (path: string, lastmod?: string) =>
     `  <url><loc>${escape(SITE + path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ""}</url>`;
 
+  const alternates = [
+    ...franchisePages,
+    { hreflang: "x-default", path: "/franchising" },
+  ]
+    .map(
+      (page) =>
+        `<xhtml:link rel="alternate" hreflang="${page.hreflang}" href="${escape(SITE + page.path)}"/>`,
+    )
+    .join("");
+
   const lines = [
     ...fixedPages.map((path) => entry(path)),
+    ...franchisePages.map(
+      (page) => `  <url><loc>${escape(SITE + page.path)}</loc>${alternates}</url>`,
+    ),
     ...brands.map((slug) => entry(`/brands/${slug}`)),
     ...posts.map((post) => entry(`/newsroom/${post.slug}`, post.date)),
   ];
 
   setHeader(event, "content-type", "application/xml; charset=utf-8");
   setHeader(event, "cache-control", "public, max-age=3600");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${lines.join("\n")}\n</urlset>\n`;
 });

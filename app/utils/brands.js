@@ -1,5 +1,6 @@
 // One place for how each brand is presented on the home page and the Brands page,
-// so the two never drift apart. A brand without an entry falls back to its own
+// and for the title and description search engines show for its own page,
+// so they never drift apart. A brand without an entry falls back to its own
 // name, category and tagline from the content system.
 export const brandCopy = {
   "smoothie-season": {
@@ -7,18 +8,27 @@ export const brandCopy = {
     name: "Smoothie Season",
     label: "Smoothies, coffee & shakes",
     text: "A café brand founded on smoothies, with coffee, matcha and protein shakes beside them. Every drink is made when you order it.",
+    seoTitle: "Smoothie Season | Smoothies, Coffee & Protein Shakes in Erbil",
+    seoDescription:
+      "Smoothie Season is a café brand from Erbil, Iraq: smoothies, coffee, matcha and protein shakes made when you order. 12 cafés open or under construction.",
   },
   gravaa: {
     order: 2,
     name: "Gravaa",
     label: "Coffee & matcha",
     text: "Our coffee and matcha brand. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
+    seoTitle: "Gravaa | Coffee & Matcha from Erbil | Banzab Co.",
+    seoDescription:
+      "Gravaa is the coffee and matcha brand of Banzab Co. in Erbil, Iraq. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
   },
   pyarra: {
     order: 3,
     name: "Pyarra",
     label: "Packaged snacks",
     text: "Snacks for the café, the gym and the way to work: ten bars, two granolas and four 60 ml shots.",
+    seoTitle: "Pyarra | Snack Bars, Granola & Shots from Erbil | Banzab Co.",
+    seoDescription:
+      "Pyarra makes packaged snacks in Erbil, Iraq: ten bars, two granolas and four 60 ml shots, sold at Smoothie Season cafés, retailers, markets and gyms.",
   },
 };
 

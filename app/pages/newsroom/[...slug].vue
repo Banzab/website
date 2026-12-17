@@ -181,7 +181,8 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
-import { NEWS_CARD_FIELDS, youtubeIdFromUrl } from "~/utils/news";
+import { NEWS_CARD_FIELDS, youtubeIdFromUrl, newsCover } from "~/utils/news";
+import { SITE_URL, ORGANIZATION_ID, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
 import { urlFor } from "~/utils/sanity";
 
 const route = useRoute();
@@ -189,7 +190,7 @@ const slug = Array.isArray(route.params.slug)
   ? route.params.slug.join("/")
   : route.params.slug;
 
-const { data: article } = await useSanityQuery(
+const { data: article, error: loadError } = await useSanityQuery(
   `newsroom-${slug}`,
   `*[_type == "newsroomArticle" && slug.current == $slug][0] {
     _id,
@@ -199,7 +200,9 @@ const { data: article } = await useSanityQuery(
     date,
     category,
     author,
-    content
+    content,
+    "coverImage": content[_type == "image"][0]{ asset, crop, hotspot, alt },
+    "links": content[_type == "block"].markDefs[_type == "link"].href
   }`,
   { slug },
 );
@@ -355,18 +358,45 @@ function formatDate(dateString) {
   });
 }
 
-useHead({
-  title: computed(() =>
-    article.value
-      ? `${article.value.title} - Banzab`
-      : "Article Not Found - Banzab",
-  ),
-  meta: computed(() => [
-    {
-      name: "description",
-      content: article.value ? article.value.description : "Article not found",
-    },
-  ]),
+// Search and sharing tags, and the article described as a news article.
+usePageStatus({ missing: !article.value, failed: Boolean(loadError.value) });
+
+useHead(() => {
+  if (!article.value) return missingPageHead();
+  const path = `/newsroom/${slug}`;
+  const cover = newsCover(article.value);
+  const image =
+    cover.kind === "image"
+      ? urlFor(cover.image).width(1200).height(630).fit("crop").url()
+      : cover.kind === "video"
+        ? cover.src
+        : undefined;
+  return {
+    ...pageHead({
+      title: `${article.value.title} | Banzab Co. Newsroom`,
+      description: article.value.description,
+      path,
+      type: "article",
+      ...(image ? { image } : {}),
+    }),
+    script: [
+      jsonLd({
+        "@type": "NewsArticle",
+        headline: article.value.title,
+        description: article.value.description,
+        datePublished: article.value.date,
+        mainEntityOfPage: `${SITE_URL}${path}`,
+        ...(image ? { image: [image] } : {}),
+        author: { "@type": "Organization", name: "Banzab Co.", url: `${SITE_URL}/` },
+        publisher: { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Banzab Co." },
+      }),
+      breadcrumbLd([
+        { name: "Banzab Co.", path: "/" },
+        { name: "Newsroom", path: "/newsroom" },
+        { name: article.value.title, path },
+      ]),
+    ],
+  };
 });
 </script>
 

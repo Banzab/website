@@ -416,6 +416,7 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { urlFor } from "~/utils/sanity";
+import { pageHead, missingPageHead, breadcrumbLd } from "~/utils/seo";
 
 const props = defineProps({
   brandSlug: {
@@ -432,7 +433,7 @@ const props = defineProps({
   },
 });
 
-const { data: brand } = await useSanityQuery(
+const { data: brand, error: loadError } = await useSanityQuery(
   `brand-prod-${props.brandSlug}-${props.categorySlug}-${props.productSlug}`,
   `*[_type == "brand" && slug.current == $brandSlug][0] {
     name,
@@ -539,17 +540,29 @@ function formatDate(dateStr) {
   });
 }
 
-useHead({
-  title: computed(() =>
-    product.value
-      ? `${product.value.name} - ${brandName.value} - Banzab`
-      : "Product Not Found - Banzab",
-  ),
-  meta: computed(() => [
-    {
-      name: "description",
-      content: product.value?.description || "Product not found",
-    },
-  ]),
+usePageStatus({ missing: !product.value, failed: Boolean(loadError.value) });
+
+useHead(() => {
+  if (!product.value) return missingPageHead();
+  const name = product.value.name;
+  const categoryPath = `/brands/${props.brandSlug}/${props.categorySlug}`;
+  const path = `${categoryPath}/${props.productSlug}`;
+  return {
+    ...pageHead({
+      title: `${name} | ${brandName.value} | Banzab Co.`,
+      description:
+        product.value.description || `${name} from ${brandName.value}, a Banzab Co. brand from Erbil.`,
+      path,
+    }),
+    script: [
+      breadcrumbLd([
+        { name: "Banzab Co.", path: "/" },
+        { name: "Brands", path: "/brands" },
+        { name: brandName.value, path: `/brands/${props.brandSlug}` },
+        { name: categoryName.value, path: categoryPath },
+        { name, path },
+      ]),
+    ],
+  };
 });
 </script>
