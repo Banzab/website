@@ -31,7 +31,8 @@
               v-for="brand in brandCards"
               :key="brand._id"
               :brand="brand"
-            />
+            show-logo
+          />
           </div>
 
           <!-- View All -->
@@ -79,6 +80,7 @@ const { data: companies } = await useSanityQuery(
     tagline,
     category,
     founded,
+    logo,
     cardImage,
     cardColor,
     cardOverlayIntensity
