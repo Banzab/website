@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smoothie Season gift card</title>
-<meta name="claude:search" content="A one-page guide for Smoothie Season gift card holders, reached by scanning the QR code on the back of the card. Visitors pick English, Kurdish Sorani or Arabic and see how to add the card to the app, pay at a branch, and check their balance, with video slots, questions and the card terms. Cream and deep green, with the card itself as the main picture.">
-<meta name="description" content="How to use your Smoothie Season gift card: add it to the app, pay at a branch and check your balance.">
+<meta name="description" content="How to use your Smoothie Season gift card: pay at a branch, check your balance, and add it to the app when it launches. In English, Kurdish and Arabic.">
+<link rel="canonical" href="https://www.banzab.com/brands/smoothie-season/gift-card/">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<meta name="theme-color" content="#173f36">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smoothie Season">
+<meta property="og:title" content="Your Smoothie Season gift card">
+<meta property="og:description" content="How to pay with your gift card at a branch, check your balance, and add it to the app when it launches.">
+<meta property="og:url" content="https://www.banzab.com/brands/smoothie-season/gift-card/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
@@ -247,7 +254,7 @@ bdi{unicode-bidi:isolate}
 <script>
 {
 const DRAFT = false; // set to false on the live site to hide the review tags and the yellow bar
-// YouTube video ids per language. Leave '' to show "coming soon". Example: 'dQw4w9WgXcQ'
+// YouTube video ids per language. Leave '' to keep a video hidden; a language with no video of its own uses the English one.
 const VIDEOS = {
  main:{en:'',ckb:'',ar:''},
  add:{en:'',ckb:'',ar:''},
@@ -275,7 +282,7 @@ en:{dir:'ltr',
  p3:'The amount comes off your balance, and whatever is left stays on the card for next time.',
  p4:"When the app launches, you’ll also see your balance and purchases there.",
  gH:'Good to know',
- g2:"Accepted at all Smoothie Season branches.",
+ g2:"Accepted at Smoothie Season branches.",
  g3:'It can’t be exchanged for cash.',
  g4:'Keep it safe like cash. Smoothie Season isn’t responsible for lost, stolen or damaged cards.',
  g5:"Keep your PIN covered and private until you add the card in the app.",
@@ -313,7 +320,7 @@ ckb:{dir:'rtl',
  p3:'بڕی پارەکە لە باڵانسەکەت کەم دەکرێتەوە و ئەوەی دەمێنێتەوە بۆ جاری داهاتوو لەسەر کارتەکە دەمێنێت.',
  p4:"کاتێک ئەپەکە بڵاوکرایەوە، باڵانس و کڕینەکانیشت لەوێ دەبینیت.",
  gH:'باشە بیزانیت',
- g2:"لە هەموو لقەکانی Smoothie Season وەردەگیرێت.",
+ g2:"لە لقەکانی Smoothie Season وەردەگیرێت.",
  g3:'ناگۆڕدرێتەوە بە پارەی نەقد.',
  g4:'وەک پارە بیپارێزە. Smoothie Season بەرپرسیار نییە لە کارتی ونبوو، دزراو یان تێکچوو.',
  g5:"PIN ـەکەت داپۆشراو و نهێنی بهێڵەوە تا کارتەکە لە ئەپەکەدا زیاد دەکەیت.",
@@ -351,7 +358,7 @@ ar:{dir:'rtl',
  p3:'يُخصم المبلغ من رصيدك، ويبقى الباقي على البطاقة للمرة القادمة.',
  p4:"عند إطلاق التطبيق، ستتمكن أيضاً من متابعة رصيدك ومشترياتك فيه.",
  gH:'معلومات مهمة',
- g2:"مقبولة في جميع فروع Smoothie Season.",
+ g2:"مقبولة في فروع Smoothie Season.",
  g3:'لا يمكن استبدالها بالنقد.',
  g4:'احتفظ بها كما تحتفظ بالنقود. Smoothie Season غير مسؤولة عن البطاقات المفقودة أو المسروقة أو التالفة.',
  g5:"أبقِ رمزك السري مغطى ولا تشاركه حتى تضيف البطاقة في التطبيق.",
@@ -376,12 +383,20 @@ ar:{dir:'rtl',
 const play = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 16l13 8-13 8z" fill="currentColor"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function video(el, id, soon, title){
- if (/^[\w-]{6,20}$/.test(id)) {
-  el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0" title="' + esc(title) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
- } else {
-  el.innerHTML = '<div class="soon">' + play + '<span>' + esc(soon) + '</span></div>';
- }
+// The video for a language, or the English one if that language has none yet, or '' if there is none.
+function videoId(set, l){
+ const ok = id => /^[\w-]{6,20}$/.test(id || '');
+ return ok(set[l]) ? set[l] : ok(set.en) ? set.en : '';
+}
+
+// Fills a video slot when its video exists and hides it when it does not. Returns true when shown.
+function video(el, id, title){
+ const box = el.closest('figure') || el;
+ box.style.display = id ? '' : 'none';
+ el.innerHTML = id
+  ? '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0" title="' + esc(title) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>'
+  : '';
+ return !!id;
 }
 
 function setLang(l){
@@ -394,10 +409,15 @@ function setLang(l){
  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
  document.getElementById('faqs').innerHTML = t.faq.map(f =>
   '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + (f[2] ? '<span class="tbc">to confirm</span>' : '') + '</p></details>').join('');
- video(document.getElementById('v-main'), VIDEOS.main[l], t.soon, t.vH);
- video(document.getElementById('v-add'), VIDEOS.add[l], t.soon, t.vAdd);
- video(document.getElementById('v-pay'), VIDEOS.pay[l], t.soon, t.vPay);
- video(document.getElementById('v-bal'), VIDEOS.bal[l], t.soon, t.vBal);
+ // No empty "coming soon" boxes: the section appears on its own once a video id is filled in above.
+ const main = video(document.getElementById('v-main'), videoId(VIDEOS.main, l), t.vH);
+ const shorts = [
+  video(document.getElementById('v-add'), videoId(VIDEOS.add, l), t.vAdd),
+  video(document.getElementById('v-pay'), videoId(VIDEOS.pay, l), t.vPay),
+  video(document.getElementById('v-bal'), videoId(VIDEOS.bal, l), t.vBal)
+ ].some(Boolean);
+ document.querySelector('#video .shorts').style.display = shorts ? '' : 'none';
+ document.getElementById('video').style.display = (main || shorts) ? '' : 'none';
  document.title = t.h1;
  try { localStorage.setItem('ss-gc-lang', l); } catch (e) {}
  if (location.hash !== '#' + l && ['#en','#ckb','#ar',''].includes(location.hash)) history.replaceState(null, '', '#' + l);

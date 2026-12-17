@@ -4,7 +4,7 @@ const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
 
-const fixedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact", "/privacy"];
+const fixedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact", "/privacy", "/brands/smoothie-season/gift-card/"];
 
 export default defineEventHandler(async (event) => {
   let brands: string[] = [];
