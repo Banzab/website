@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet sheet-1">
     <div class="sheet-content">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Eyebrow -->
           <div class="text-center mb-8 md:mb-10">
@@ -10,7 +10,7 @@
             >
               {{
                 data?.quoteEyebrow ||
-                "Building quality brands in Kurdistan's F&B sector"
+                "From the founder"
               }}
             </p>
           </div>
@@ -20,10 +20,10 @@
             <blockquote
               class="text-2xl md:text-4xl lg:text-3xl font-light text-gray-900 leading-snug mb-10"
             >
-              "{{
+              “{{
                 data?.quoteText ||
-                "Food and beverage is evolving in Kurdistan. Banzab brings genuine quality, fresh thinking, and brands that set higher standards in the market."
-              }}"
+                "Banzab was founded on one belief: our market deserves higher standards. Every brand we build reflects our commitment to quality, discipline, and long-term vision."
+              }}”
             </blockquote>
             <div v-if="data?.quoteAttribution">
               <p
@@ -46,7 +46,7 @@
           <!-- Stats -->
           <div
             v-if="data?.stats?.length"
-            class="grid gap-8 md:gap-16 max-w-4xl mx-auto text-center"
+            class="grid gap-x-8 gap-y-12 md:gap-12 max-w-5xl mx-auto text-center items-start"
             :class="statsGridCols"
           >
             <div v-for="stat in data.stats" :key="stat._key">
@@ -54,7 +54,7 @@
                 {{ stat.value }}
               </div>
               <p
-                class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium"
+                class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium leading-relaxed max-w-[14rem] mx-auto"
               >
                 {{ stat.label }}
               </p>

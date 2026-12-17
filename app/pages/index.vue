@@ -18,6 +18,7 @@
             loop
             playsinline
             preload="auto"
+            aria-hidden="true"
             class="w-full h-full object-cover"
             src="https://ve5dvwwadbjuag7n.public.blob.vercel-storage.com/banzab-hero.mp4"
           ></video>
@@ -35,24 +36,49 @@
           >
             <div class="max-w-7xl mx-auto px-6 md:px-8 lg:px-12 w-full">
               <div
-                class="flex flex-col md:flex-row md:items-center md:justify-between gap-8"
+                class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-12"
               >
-                <!-- Left: Big heading -->
+                <!-- Left: what Banzab is, in one screen -->
                 <div class="max-w-2xl">
-                  <h1
-                    class="text-4xl md:text-2xl lg:text-3xl xl:text-5xl font-light text-white tracking-tight leading-[1.1]"
-                  >
-                    {{
-                      homepage?.heroHeading ||
-                      "Building exceptional companies that define industries"
-                    }}
+                  <h1 class="text-white">
+                    <span
+                      class="block text-[11px] md:text-xs uppercase tracking-[0.15em] text-white/70 font-medium mb-4 md:mb-5"
+                    >
+                      Banzab Co. · Food &amp; beverage brands from Erbil
+                    </span>
+                    <span
+                      class="block text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-[1.05]"
+                    >
+                      {{ homepage?.heroHeading || "Built on higher ground." }}
+                    </span>
                   </h1>
+                  <p
+                    class="mt-5 md:mt-6 text-sm md:text-lg text-white/80 font-light leading-relaxed max-w-xl"
+                  >
+                    Banzab is the Erbil company behind Smoothie Season, Gravaa
+                    and Pyarra. We build food and beverage brands, and stay
+                    involved in how their products are made, supplied and sold.
+                  </p>
+                  <div class="mt-6 md:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <NuxtLink
+                      to="/brands"
+                      class="inline-block bg-white text-gray-900 px-6 py-3 text-sm font-medium hover:bg-gray-100 transition-colors rounded-full"
+                    >
+                      Meet the brands
+                    </NuxtLink>
+                    <NuxtLink
+                      to="/contact?type=franchising"
+                      class="text-sm font-medium text-white hover:text-white/70 transition-colors"
+                    >
+                      Franchising →
+                    </NuxtLink>
+                  </div>
                 </div>
 
                 <!-- Right: Brand logos -->
                 <div
                   v-if="homepage?.brandShowcaseLogos?.length"
-                  class="flex items-center gap-8 flex-shrink-0"
+                  class="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-6 md:gap-8 flex-shrink-0 lg:pb-2"
                 >
                   <NuxtLink
                     v-for="item in homepage.brandShowcaseLogos"
@@ -65,7 +91,7 @@
                         urlFor(item.logo).height(44).auto('format').url()
                       "
                       :alt="item.name"
-                      class="h-8 md:h-11 w-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                      class="h-5 sm:h-8 md:h-11 w-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </NuxtLink>
                 </div>
@@ -78,9 +104,12 @@
 
     <!-- Section Components -->
     <HomeQuoteStats :data="homepage" />
-    <HomeMarquee :items="homepage?.marqueeItems" />
+    <HomeBrands :data="homepage" />
+    <HomeFootprint />
     <HomeWhyBanzab :data="homepage" />
-    <HomeBrands />
+    <HomeFranchising />
+    <HomeStory />
+    <HomeNews />
     <HomePartners :data="homepage" />
     <HomeCTA :data="homepage" />
 
@@ -184,13 +213,47 @@ const handleScroll = () => {
   }
 };
 
+const pageTitle = "Banzab Co. | Food & Beverage Brands from Erbil";
+const pageDescription =
+  "Banzab is the Erbil company behind Smoothie Season, Gravaa and Pyarra. We build food and beverage brands and stay involved in how their products are made, supplied and sold.";
+
 useHead({
-  title: "Banzab - Building Exceptional Companies",
+  title: pageTitle,
+  link: [{ rel: "canonical", href: "https://www.banzab.com/" }],
   meta: [
+    { name: "description", content: pageDescription },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "Banzab Co." },
+    { property: "og:title", content: pageTitle },
+    { property: "og:description", content: pageDescription },
+    { property: "og:url", content: "https://www.banzab.com/" },
+    { property: "og:image", content: "https://www.banzab.com/og-banzab.png" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ],
+  script: [
     {
-      name: "description",
-      content:
-        "Banzab builds exceptional companies that define industries through innovation, quality, and sustainable growth.",
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Banzab Co.",
+        url: "https://www.banzab.com/",
+        email: "contact@banzab.com",
+        telephone: "+9647504005558",
+        foundingDate: "2018",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Spanish Village No. 272",
+          addressLocality: "Erbil",
+          addressRegion: "Kurdistan Region",
+          addressCountry: "IQ",
+        },
+        brand: [
+          { "@type": "Brand", name: "Smoothie Season" },
+          { "@type": "Brand", name: "Gravaa" },
+          { "@type": "Brand", name: "Pyarra" },
+        ],
+      }),
     },
   ],
 });

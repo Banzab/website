@@ -101,6 +101,29 @@
               {{ block.caption }}
             </figcaption>
           </figure>
+          <!-- YouTube video: a paragraph that is only a YouTube link plays in the page -->
+          <figure v-else-if="youtubeId(block)" class="my-10">
+            <div class="aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
+              <iframe
+                :src="youtubeEmbedUrl(youtubeId(block))"
+                :title="extractText(block)"
+                class="w-full h-full"
+                data-youtube-player
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <figcaption class="text-xs text-gray-400 font-light mt-3 text-center">
+              <a
+                :href="`https://www.youtube.com/watch?v=${youtubeId(block)}`"
+                target="_blank"
+                rel="noopener"
+              >
+                {{ extractText(block) }}
+              </a>
+            </figcaption>
+          </figure>
           <!-- Normal paragraph -->
           <p
             v-else-if="block._type === 'block'"
@@ -221,6 +244,111 @@ const { data: relatedArticles } = await useSanityQuery(
 function extractText(block) {
   if (!block.children) return "";
   return block.children.map((child) => child.text).join("");
+}
+
+// The YouTube player is embedded directly, so one press plays the video.
+// enablejsapi lets the page ask the player to switch captions off (below).
+const YOUTUBE_ORIGIN = "https://www.youtube-nocookie.com";
+const siteOrigin = useRequestURL().origin;
+
+function youtubeEmbedUrl(id) {
+  const params = new URLSearchParams({
+    rel: "0",
+    playsinline: "1",
+    enablejsapi: "1",
+    origin: siteOrigin,
+  });
+  return `${YOUTUBE_ORIGIN}/embed/${id}?${params}`;
+}
+
+// YouTube has no embed setting for "captions off", and switches them on by
+// itself for some viewers. So the page listens to the player and, whenever a
+// video starts, asks it to unload captions. Viewers can still turn them on
+// with the CC button. If YouTube ignores the request, nothing else changes.
+let youtubeHandshake = null;
+
+function postToPlayer(frame, message) {
+  try {
+    frame.contentWindow?.postMessage(JSON.stringify(message), YOUTUBE_ORIGIN);
+  } catch {
+    // The player is not ready to receive messages yet.
+  }
+}
+
+function captionsOff(frame) {
+  const command = (func, args) =>
+    postToPlayer(frame, { event: "command", func, args, id: 1, channel: "widget" });
+  command("unloadModule", ["captions"]);
+  command("setOption", ["captions", "track", {}]);
+}
+
+function onYoutubeMessage(event) {
+  if (event.origin !== YOUTUBE_ORIGIN) return;
+  const frame = [...document.querySelectorAll("iframe[data-youtube-player]")].find(
+    (el) => el.contentWindow === event.source,
+  );
+  if (!frame) return;
+  let data;
+  try {
+    data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+  } catch {
+    return;
+  }
+  if (!data || typeof data !== "object") return;
+  frame.dataset.youtubeReady = "1";
+  const state =
+    data.event === "onStateChange"
+      ? data.info
+      : data.event === "infoDelivery"
+        ? data.info?.playerState
+        : undefined;
+  // 1 = playing, 3 = buffering: captions load as playback starts.
+  if (state === 1 || state === 3) captionsOff(frame);
+}
+
+onMounted(() => {
+  window.addEventListener("message", onYoutubeMessage);
+  // Tell each player the page is listening, until it answers (about 20s at most).
+  let tries = 0;
+  youtubeHandshake = window.setInterval(() => {
+    const waiting = [
+      ...document.querySelectorAll("iframe[data-youtube-player]"),
+    ].filter((frame) => !frame.dataset.youtubeReady);
+    tries += 1;
+    if (!waiting.length || tries > 40) {
+      window.clearInterval(youtubeHandshake);
+      youtubeHandshake = null;
+      return;
+    }
+    waiting.forEach((frame) =>
+      postToPlayer(frame, { event: "listening", id: 1, channel: "widget" }),
+    );
+  }, 500);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("message", onYoutubeMessage);
+  if (youtubeHandshake) window.clearInterval(youtubeHandshake);
+});
+
+// Returns the YouTube video id when a paragraph is nothing but a link to a
+// YouTube video, so the article can show a player instead of a text link.
+function youtubeId(block) {
+  if (block._type !== "block" || !block.children) return null;
+  if (block.style && block.style !== "normal") return null;
+  if (block.listItem) return null;
+  const spans = block.children.filter((child) => (child.text || "").trim());
+  if (!spans.length) return null;
+  const link = (block.markDefs || []).find(
+    (def) =>
+      def._type === "link" &&
+      spans.every((child) => child.marks && child.marks.includes(def._key)),
+  );
+  if (!link || typeof link.href !== "string") return null;
+  const match = link.href.match(
+    /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
+  );
+  return match ? match[1] : null;
 }
 
 function renderBlock(block) {
