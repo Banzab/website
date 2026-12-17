@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Read the mail password when the request runs, and drop any spaces: Google
-  // shows app passwords in four groups, and a value pasted with the spaces is refused.
+  // shows app passwords in four groups, so a saved value may contain spaces that are not part of it.
   const gmailAppPassword = String(
     process.env.GMAIL_APP_PASSWORD || useRuntimeConfig().gmailAppPassword || "",
   ).replace(/\s+/g, "");
