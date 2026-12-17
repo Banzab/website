@@ -15,22 +15,28 @@
       ]"
     >
       <img
-        v-if="pictureUrl && !pictureFailed"
+        v-if="showPicture"
         ref="pictureElement"
         :src="pictureUrl"
         :alt="cover.image?.alt || ''"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         @error="pictureFailed = true"
+        @load="checkPicture"
       />
 
-      <!-- Plain tile for a post with no picture -->
+      <!-- A post with no photo gets its own drawing, with its category over it -->
+      <NewsIllustration
+        v-if="!showPicture"
+        :seed="article.slug?.current || article._id || article.title"
+        :theme="tile.theme"
+      />
       <div
-        v-else
+        v-if="!showPicture"
         class="absolute inset-0 flex flex-col justify-between p-6 md:p-7"
         :class="tile.text"
       >
-        <span class="text-[11px] font-medium uppercase tracking-[0.15em] opacity-60">
+        <span class="text-[11px] font-medium uppercase tracking-[0.15em] opacity-60" dir="ltr">
           Banzab Co.
         </span>
         <span
@@ -43,8 +49,9 @@
 
       <!-- Video badge -->
       <span
-        v-if="cover.kind === 'video' && !pictureFailed"
-        class="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-gray-900 shadow"
+        v-if="cover.kind === 'video'"
+        class="absolute inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-gray-900 shadow"
+        :class="showPicture ? 'bottom-4 start-4' : 'top-4 end-4'"
       >
         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M8 5.14v13.72L19 12 8 5.14z" />
@@ -134,12 +141,20 @@ const categoryLabel = computed(
 const pictureFailed = ref(false);
 const pictureElement = ref(null);
 
-// A picture can fail before the page becomes interactive, in which case the
-// error event is missed. Check once on arrival so the plain tile shows instead.
-onMounted(() => {
+// A video's cover comes from YouTube in full size. For a video that has no
+// full-size cover, YouTube answers with a tiny grey placeholder instead; that,
+// like any picture that fails to load, is replaced by the post's drawing
+// rather than shown blurred or broken.
+function checkPicture() {
   const img = pictureElement.value;
-  if (img && img.complete && img.naturalWidth === 0) pictureFailed.value = true;
-});
+  if (!img || !img.complete) return;
+  const tooSmall = cover.value.kind === "video" && img.naturalWidth < 640;
+  if (img.naturalWidth === 0 || tooSmall) pictureFailed.value = true;
+}
+// A picture can finish (or fail) before the page becomes interactive, in which
+// case its events are missed. Check once on arrival.
+onMounted(checkPicture);
+
 const cover = computed(() => newsCover(props.article));
 
 const pictureUrl = computed(() => {
@@ -153,13 +168,14 @@ const pictureUrl = computed(() => {
   }
   return cover.value.kind === "video" ? cover.value.src : null;
 });
+const showPicture = computed(() => Boolean(pictureUrl.value) && !pictureFailed.value);
 
-// Calm colours for the plain tile, one per category.
+// Colours for a card with no photo, one set per category.
 const tiles = {
-  "Company News": { background: "bg-gray-900", text: "text-white" },
-  "Brand Updates": { background: "bg-stone-200", text: "text-gray-900" },
-  Insights: { background: "bg-slate-700", text: "text-white" },
-  "Press Release": { background: "bg-stone-100", text: "text-gray-900" },
+  "Company News": { background: "bg-gray-900", text: "text-white", theme: "dark" },
+  "Brand Updates": { background: "bg-stone-200", text: "text-gray-900", theme: "stone" },
+  Insights: { background: "bg-slate-700", text: "text-white", theme: "slate" },
+  "Press Release": { background: "bg-stone-100", text: "text-gray-900", theme: "light" },
 };
 const tile = computed(
   () => tiles[props.article.category] || tiles["Company News"],

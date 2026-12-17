@@ -369,7 +369,7 @@ useHead(() => {
     cover.kind === "image"
       ? urlFor(cover.image).width(1200).height(630).fit("crop").url()
       : cover.kind === "video"
-        ? cover.src
+        ? cover.shareSrc
         : undefined;
   return {
     ...pageHead({

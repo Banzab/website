@@ -39,7 +39,7 @@ export function youtubeIdFromUrl(url) {
 }
 
 // What a post's card shows: its first picture, else the cover of the video it
-// links to, else nothing (the card then draws a plain labelled tile).
+// links to, else nothing (the card then shows a drawing made for that post).
 export function newsCover(article) {
   if (article?.coverImage?.asset) {
     return { kind: "image", image: article.coverImage };
@@ -48,7 +48,11 @@ export function newsCover(article) {
   if (videoId) {
     return {
       kind: "video",
-      src: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      // The full-size cover, for the card. Not every video has one; the card
+      // checks and falls back to the post's drawing.
+      src: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+      // The medium cover every video has, for link previews on other sites.
+      shareSrc: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
     };
   }
   return { kind: "none" };
