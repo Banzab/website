@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-white flex flex-col">
+  <div class="min-h-screen bg-paper flex flex-col">
     <!-- Navigation -->
     <AppHeader />
 

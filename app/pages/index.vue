@@ -42,11 +42,6 @@
                 <div class="max-w-2xl">
                   <h1 class="text-white">
                     <span
-                      class="block text-[11px] md:text-xs uppercase tracking-[0.15em] text-white/70 font-medium mb-4 md:mb-5"
-                    >
-                      Banzab Co. · Food &amp; beverage brands from Erbil
-                    </span>
-                    <span
                       class="block text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-[1.05]"
                     >
                       {{ homepage?.heroHeading || "Built on higher ground." }}
@@ -102,7 +97,8 @@
       </section>
     </div>
 
-    <!-- Section Components -->
+    <!-- Sections, on one continuous sheet of paper -->
+    <div class="home-paper bg-paper">
     <HomeQuoteStats :data="homepage" />
     <HomeBrands :data="homepage" />
     <HomeFootprint />
@@ -112,6 +108,7 @@
     <HomeNews />
     <HomePartners :data="homepage" />
     <HomeCTA :data="homepage" />
+    </div>
 
     <!-- Footer -->
     <div class="homepage-footer">
