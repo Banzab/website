@@ -1,5 +1,5 @@
 // The list of pages for search engines, built from the fixed pages plus every
-// brand and news post in the content system.
+// brand, product range, product and news post in the content system.
 const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
@@ -15,15 +15,22 @@ const franchisePages = [
 ];
 
 export default defineEventHandler(async (event) => {
-  let brands: string[] = [];
+  type Range = { slug: string; products: string[] | null };
+  let brands: { slug: string; categories: Range[] | null }[] = [];
   let posts: { slug: string; date?: string }[] = [];
 
   try {
     const query = `{
-      "brands": *[_type == "brand" && defined(slug.current)].slug.current,
+      "brands": *[_type == "brand" && defined(slug.current)] {
+        "slug": slug.current,
+        "categories": productCategories[defined(slug.current)] {
+          "slug": slug.current,
+          "products": products[defined(slug.current)].slug.current
+        }
+      },
       "posts": *[_type == "newsroomArticle" && defined(slug.current)] | order(date desc) { "slug": slug.current, date }
     }`;
-    const data = await $fetch<{ result: { brands: string[]; posts: typeof posts } }>(
+    const data = await $fetch<{ result: { brands: typeof brands; posts: typeof posts } }>(
       SANITY_QUERY_URL,
       { query: { query } },
     );
@@ -53,7 +60,18 @@ export default defineEventHandler(async (event) => {
     ...franchisePages.map(
       (page) => `  <url><loc>${escape(SITE + page.path)}</loc>${alternates}</url>`,
     ),
-    ...brands.map((slug) => entry(`/brands/${slug}`)),
+    // Each brand, then its product ranges that have products, then the products.
+    ...brands.flatMap((brand) => [
+      entry(`/brands/${brand.slug}`),
+      ...(brand.categories || [])
+        .filter((range) => range.products?.length)
+        .flatMap((range) => [
+          entry(`/brands/${brand.slug}/${range.slug}`),
+          ...(range.products || []).map((product) =>
+            entry(`/brands/${brand.slug}/${range.slug}/${product}`),
+          ),
+        ]),
+    ]),
     ...posts.map((post) => entry(`/newsroom/${post.slug}`, post.date)),
   ];
 
