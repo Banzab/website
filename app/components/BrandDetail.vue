@@ -287,44 +287,20 @@ const props = defineProps({
   },
 });
 
+// A brand with its own page copy (brandPages) needs only its name, its
+// Instagram link and its ranges from the content system. Any other brand
+// falls back to the text stored there.
+const hasPageCopy = Boolean(brandPages[props.brandSlug]);
+const brandFields = hasPageCopy
+  ? `_id, name, slug, category, instagramUrl,
+    productCategories[] { _key, name, slug }`
+  : `_id, name, slug, category, description, sector, founded, location, instagramUrl,
+    aboutHeading, aboutBody, productSectionTitle,
+    productCategories[] { _key, name, slug, description }`;
+
 const { data: company, error: loadError } = await useSanityQuery(
   `brand-${props.brandSlug}`,
-  `*[_type == "brand" && slug.current == $slug][0] {
-    _id,
-    name,
-    slug,
-    tagline,
-    description,
-    sector,
-    category,
-    founded,
-    location,
-    metaLabel,
-    metaValue,
-    instagramUrl,
-    aboutHeading,
-    aboutBody,
-    highlights,
-    productSectionTitle,
-    productSectionSubtitle,
-    galleryImages[] {
-      _key,
-      alt,
-      asset
-    },
-    productCategories[] {
-      _key,
-      name,
-      slug,
-      description,
-      "productCount": count(products),
-      products
-    },
-    ctaHeading,
-    ctaDescription,
-    ctaButtonText,
-    ctaButtonLink
-  }`,
+  `*[_type == "brand" && slug.current == $slug][0] { ${brandFields} }`,
   { slug: props.brandSlug },
 );
 
