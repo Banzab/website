@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet">
     <div class="bg-white">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Header -->
           <div class="text-center mb-16 md:mb-24">
@@ -76,7 +76,7 @@ const fallbackPillars = [
   {
     title: "Built for regulars",
     description:
-      "A rewards app is on its way, because the customers who come back are the ones we build for.",
+      "Four of our Erbil cafés never close, and a rewards app is on its way. The customers who come back are the ones we build for.",
   },
 ];
 

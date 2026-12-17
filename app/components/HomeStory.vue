@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet">
     <div class="bg-white">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-3xl mx-auto px-6 md:px-8 text-center">
           <p
             class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-6"

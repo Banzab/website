@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet">
     <div class="bg-stone-50">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Header -->
           <div class="text-center mb-16 md:mb-20">
@@ -86,9 +86,17 @@ const cities = [
     name: "Erbil",
     status: "Home city",
     detail:
-      "Erbil Avenue · 32 Park · Mass City · Baxtyari · Runaki · Bahrka Rd · 60m Street",
+      "Seven Smoothie Season cafés: Erbil Avenue · 32 Park · Mass City · Baxtyari · Runaki · Bahrka Rd · 60m Street",
   },
-  { name: "Sulaymaniyah", status: "Coming soon", detail: "" },
-  { name: "Zakho", status: "Coming soon", detail: "" },
+  {
+    name: "Sulaymaniyah",
+    status: "Coming soon",
+    detail: "Our first café here is under construction.",
+  },
+  {
+    name: "Zakho",
+    status: "Coming soon",
+    detail: "Our first café here is under construction.",
+  },
 ];
 </script>

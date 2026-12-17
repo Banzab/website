@@ -1,7 +1,7 @@
 <template>
   <section v-if="articles?.length" class="section-sheet">
     <div class="bg-stone-50">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-3xl mx-auto px-6 md:px-8">
           <!-- Header -->
           <div class="text-center mb-12 md:mb-16">

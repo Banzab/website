@@ -40,13 +40,13 @@
           </NuxtLink>
         </div>
 
-        <!-- Get in Touch Button - Desktop -->
+        <!-- Get in touch Button - Desktop -->
         <div class="hidden md:block">
           <NuxtLink
             to="/contact"
             class="inline-block bg-gray-900 text-white px-5 py-2 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
           >
-            Get in Touch
+            Get in touch
           </NuxtLink>
         </div>
 
@@ -106,7 +106,7 @@
               @click="mobileMenuOpen = false"
               class="block text-center bg-gray-900 text-white px-6 py-3 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
             >
-              Get in Touch
+              Get in touch
             </NuxtLink>
           </div>
         </div>

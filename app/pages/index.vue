@@ -18,6 +18,7 @@
             loop
             playsinline
             preload="auto"
+            aria-hidden="true"
             class="w-full h-full object-cover"
             src="https://ve5dvwwadbjuag7n.public.blob.vercel-storage.com/banzab-hero.mp4"
           ></video>
@@ -77,7 +78,7 @@
                 <!-- Right: Brand logos -->
                 <div
                   v-if="homepage?.brandShowcaseLogos?.length"
-                  class="hidden sm:flex items-center gap-6 md:gap-8 flex-shrink-0 lg:pb-2"
+                  class="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-6 md:gap-8 flex-shrink-0 lg:pb-2"
                 >
                   <NuxtLink
                     v-for="item in homepage.brandShowcaseLogos"
@@ -90,7 +91,7 @@
                         urlFor(item.logo).height(44).auto('format').url()
                       "
                       :alt="item.name"
-                      class="h-8 md:h-11 w-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                      class="h-5 sm:h-8 md:h-11 w-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </NuxtLink>
                 </div>
@@ -226,7 +227,8 @@ useHead({
     { property: "og:title", content: pageTitle },
     { property: "og:description", content: pageDescription },
     { property: "og:url", content: "https://www.banzab.com/" },
-    { name: "twitter:card", content: "summary" },
+    { property: "og:image", content: "https://www.banzab.com/og-banzab.png" },
+    { name: "twitter:card", content: "summary_large_image" },
   ],
   script: [
     {

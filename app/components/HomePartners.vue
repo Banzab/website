@@ -1,19 +1,19 @@
 <template>
   <section class="section-sheet">
     <div class="bg-white">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Header -->
           <div class="text-center mb-16 md:mb-24">
             <p
               class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-6"
             >
-              {{ data?.partnersEyebrow || "Clients" }}
+              {{ data?.partnersEyebrow || "Catering, events and supply" }}
             </p>
             <h2
               class="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-gray-900 mb-5 leading-tight"
             >
-              {{ data?.partnersHeading || "Catering, events and supply for" }}
+              {{ data?.partnersHeading || "Institutions and companies we have served." }}
             </h2>
           </div>
 

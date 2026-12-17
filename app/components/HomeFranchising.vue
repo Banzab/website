@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet">
     <div class="bg-gray-900 text-white">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-3xl mx-auto px-6 md:px-8 text-center">
           <p
             class="text-xs uppercase tracking-[0.15em] text-white/50 font-medium mb-6"
@@ -18,7 +18,8 @@
           >
             We have an operating model we can teach. You bring local knowledge,
             capital and a team that is present every day. We bring the brand,
-            recipes, supply and training.
+            recipes, supply and training. Enquiries are welcome from Iraq and
+            abroad.
           </p>
           <NuxtLink
             to="/contact?type=franchising"

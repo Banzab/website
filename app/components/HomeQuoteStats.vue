@@ -1,7 +1,7 @@
 <template>
   <section class="section-sheet sheet-1">
     <div class="sheet-content">
-      <div class="py-24 md:py-32 lg:py-40">
+      <div class="py-24 md:py-28 lg:py-32">
         <div class="max-w-6xl mx-auto px-6 md:px-8">
           <!-- Eyebrow -->
           <div class="text-center mb-8 md:mb-10">
@@ -10,7 +10,7 @@
             >
               {{
                 data?.quoteEyebrow ||
-                "Food and beverage brands from Erbil"
+                "From the founder"
               }}
             </p>
           </div>
@@ -20,10 +20,10 @@
             <blockquote
               class="text-2xl md:text-4xl lg:text-3xl font-light text-gray-900 leading-snug mb-10"
             >
-              "{{
+              “{{
                 data?.quoteText ||
-                "Banzab was founded on one belief: our market deserves higher standards. Every brand we build reflects our commitment to quality, discipline, and long term vision."
-              }}"
+                "Banzab was founded on one belief: our market deserves higher standards. Every brand we build reflects our commitment to quality, discipline, and long-term vision."
+              }}”
             </blockquote>
             <div v-if="data?.quoteAttribution">
               <p
