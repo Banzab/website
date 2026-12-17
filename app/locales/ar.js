@@ -90,8 +90,8 @@ export default {
       ],
       seeLocations: "عرض كل المواقع",
     },
-    whyبانزابEyebrow: "نهجنا",
-    whyبانزابHeading: "كيف نبني.",
+    whyBanzabEyebrow: "نهجنا",
+    whyBanzabHeading: "كيف نبني.",
     pillars,
     franchise: {
       eyebrow: "الامتياز",

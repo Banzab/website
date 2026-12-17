@@ -90,8 +90,8 @@ export default {
       ],
       seeLocations: "هەموو شوێنەکان ببینە",
     },
-    whyبەنزابEyebrow: "شێوازی ئێمە",
-    whyبەنزابHeading: "چۆن بنیات دەنێین.",
+    whyBanzabEyebrow: "شێوازی ئێمە",
+    whyBanzabHeading: "چۆن بنیات دەنێین.",
     pillars,
     franchise: {
       eyebrow: "فرانچایز",
