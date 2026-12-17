@@ -44,7 +44,7 @@
         <div class="hidden md:block">
           <NuxtLink
             to="/contact"
-            class="inline-block bg-gray-900 text-white px-5 py-2 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
+            class="inline-block bg-brand-amber text-gray-900 px-5 py-2 text-sm font-medium hover:brightness-95 transition rounded-full"
           >
             Get in touch
           </NuxtLink>
@@ -152,7 +152,7 @@
           <div class="w-[92%] max-w-[1280px] mx-auto flex-shrink-0 pt-10 pb-8">
             <NuxtLink
               to="/contact"
-              class="block text-center bg-gray-900 text-white px-6 py-4 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
+              class="block text-center bg-brand-amber text-gray-900 px-6 py-4 text-sm font-medium hover:brightness-95 transition rounded-full"
               @click="mobileMenuOpen = false"
             >
               Get in touch
@@ -191,6 +191,7 @@ const route = useRoute();
 
 const navigation = [
   { name: "Brands", href: "/brands" },
+  { name: "Franchising", href: "/franchising" },
   { name: "Newsroom", href: "/newsroom" },
   { name: "Our Story", href: "/about" },
 ];

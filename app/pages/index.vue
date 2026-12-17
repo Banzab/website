@@ -67,7 +67,7 @@
                       Meet the brands
                     </NuxtLink>
                     <NuxtLink
-                      to="/contact?type=franchising"
+                      to="/franchising"
                       class="text-sm font-medium text-white hover:text-white/70 transition-colors"
                     >
                       Franchising →

@@ -1,6 +1,9 @@
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
+  fonts: {
+    families: [{ name: "Poppins", provider: "google", weights: [300, 400, 500] }],
+  },
   runtimeConfig: {
     gmailAppPassword: process.env.GMAIL_APP_PASSWORD || "",
   },

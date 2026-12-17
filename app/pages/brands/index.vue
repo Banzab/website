@@ -1,20 +1,8 @@
 <template>
   <div class="pt-14 md:pt-16">
-    <!-- Header -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-10 md:mb-14">
-      <h1>
-        <span
-          class="block text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
-        >
-          Our brands
-        </span>
-        <span
-          class="block text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05]"
-        >
-          Three brands.<br />One standard.
-        </span>
-      </h1>
-    </div>
+    <PageHeader eyebrow="Our brands">
+      <template #title>Three brands.<br />One standard.</template>
+    </PageHeader>
 
     <!-- Brands -->
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
@@ -40,37 +28,13 @@
       </p>
     </div>
 
-    <!-- One quiet line for people who want to work with a brand -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-24">
-      <div
-        class="border-t border-gray-200 pt-8 md:pt-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5"
-      >
-        <p class="text-base md:text-lg text-gray-500 font-light max-w-xl">
-          Want to stock our products, serve our coffee, or bring Smoothie Season
-          to your city?
-        </p>
-        <NuxtLink
-          to="/contact"
-          class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors flex-shrink-0"
-        >
-          <span>Get in touch</span>
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M17 8l4 4m0 0l-4 4m4-4H3"
-            />
-          </svg>
-        </NuxtLink>
-      </div>
-    </div>
+    <PageClosing
+      text="Want to stock our products, serve our coffee, or bring Smoothie Season to your city?"
+      :links="[
+        { label: 'Franchising', to: '/franchising' },
+        { label: 'Get in touch', to: '/contact' },
+      ]"
+    />
   </div>
 </template>
 

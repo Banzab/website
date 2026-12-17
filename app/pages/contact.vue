@@ -1,88 +1,56 @@
 <template>
   <div class="pt-14 md:pt-16">
-    <!-- Centered Header -->
-    <div class="max-w-3xl mx-auto px-6 md:px-8 text-center mb-14 md:mb-20">
-      <p
-        class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
-      >
-        {{ contactPage?.eyebrow || "Contact" }}
-      </p>
-      <h1
-        class="text-4xl md:text-5xl lg:text-6xl font-light text-gray-900 tracking-tight leading-tight mb-5"
-      >
-        {{ contactPage?.heading || "Get in touch" }}
-      </h1>
-      <p
-        class="text-base text-gray-500 font-light leading-relaxed max-w-md mx-auto"
-      >
-        {{
-          contactPage?.subtitle ||
-          "Reach out to discuss partnerships, opportunities, or anything else."
-        }}
-      </p>
-    </div>
+    <PageHeader
+      :eyebrow="contactPage?.eyebrow || 'Contact'"
+      :title="contactPage?.heading || 'Let’s talk.'"
+      :intro="
+        contactPage?.subtitle ||
+        'WhatsApp and email are the quickest ways to reach us. We usually reply within 2 to 3 hours, Sunday to Thursday, 9 am to 5 pm.'
+      "
+    />
 
-    <!-- Contact Info Row -->
-    <div class="max-w-3xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
-      <div
-        class="grid gap-px bg-gray-200 rounded-2xl overflow-hidden"
-        :class="
-          displayPhone
-            ? 'grid-cols-1 md:grid-cols-3'
-            : 'grid-cols-1 md:grid-cols-2'
-        "
-      >
-        <div class="bg-white p-8 text-center">
-          <div
-            class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
-          >
-            Email
+    <PageSection
+      :label="contactPage?.formEyebrow || 'Send a message'"
+      title="Write to us."
+    >
+      <template #aside>
+        <dl class="mt-8 space-y-6 text-sm">
+          <div>
+            <dt class="form-label">WhatsApp</dt>
+            <dd>
+              <a
+                :href="`https://wa.me/${whatsappNumber}`"
+                target="_blank"
+                rel="noopener"
+                class="text-gray-900 font-light hover:text-gray-500 transition-colors"
+                >{{ displayPhone || "+964 750 400 5558" }}</a
+              >
+            </dd>
           </div>
-          <a
-            :href="`mailto:${displayEmail}`"
-            class="text-sm text-gray-900 font-light hover:text-gray-500 transition-colors"
-          >
-            {{ displayEmail }}
-          </a>
-        </div>
-        <div class="bg-white p-8 text-center">
-          <div
-            class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
-          >
-            Location
+          <div>
+            <dt class="form-label">Email</dt>
+            <dd>
+              <a
+                :href="`mailto:${displayEmail}`"
+                class="text-gray-900 font-light hover:text-gray-500 transition-colors"
+                >{{ displayEmail }}</a
+              >
+            </dd>
           </div>
-          <p class="text-sm text-gray-900 font-light">
-            {{ displayLocation }}
-          </p>
-        </div>
-        <div v-if="displayPhone" class="bg-white p-8 text-center">
-          <div
-            class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
-          >
-            Phone
+          <div>
+            <dt class="form-label">Head office</dt>
+            <dd class="text-gray-900 font-light leading-relaxed">
+              {{ displayLocation }}
+            </dd>
           </div>
-          <a
-            :href="`tel:${displayPhone}`"
-            class="text-sm text-gray-900 font-light hover:text-gray-500 transition-colors"
-          >
-            {{ displayPhone }}
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Divider -->
-    <div class="max-w-3xl mx-auto px-6 md:px-8">
-      <div class="w-full h-px bg-gray-200 mb-14 md:mb-16"></div>
-    </div>
-
-    <!-- Form -->
-    <div class="max-w-2xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
-      <p
-        class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium text-center mb-10"
-      >
-        {{ contactPage?.formEyebrow || "Send a message" }}
-      </p>
+          <div>
+            <dt class="form-label">Office hours</dt>
+            <dd class="text-gray-900 font-light">
+              Sunday to Thursday, 9 am to 5 pm
+            </dd>
+          </div>
+        </dl>
+      </template>
 
       <form @submit.prevent="submitForm" class="space-y-6">
         <!-- Inquiry Type -->
@@ -90,7 +58,7 @@
           <label
             class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
           >
-            Inquiry Type
+            What is this about?
           </label>
           <select
             v-model="form.type"
@@ -192,7 +160,7 @@
             v-model="form.subject"
             type="text"
             required
-            placeholder="Brief description of your inquiry"
+            placeholder="A few words on the subject"
             class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors placeholder-gray-300"
           />
         </div>
@@ -208,19 +176,19 @@
             v-model="form.message"
             rows="5"
             required
-            placeholder="Tell us more..."
+            placeholder="Tell us more"
             class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors resize-y placeholder-gray-300"
           ></textarea>
         </div>
 
         <!-- Submit -->
-        <div class="text-center pt-2">
+        <div class="pt-2">
           <button
             type="submit"
             :disabled="submitting"
             class="inline-flex items-center gap-3 bg-gray-900 text-white px-10 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ submitting ? "Sending..." : "Send Message" }}
+            {{ submitting ? "Sending…" : "Send message" }}
             <svg
               v-if="!submitting"
               class="w-4 h-4"
@@ -239,21 +207,36 @@
         </div>
       </form>
 
-      <!-- Success -->
-      <div v-if="submitted" class="mt-8 p-6 bg-gray-50 rounded-2xl text-center">
+      <!-- Sent -->
+      <div v-if="submitted" class="mt-8 p-6 bg-stone-50 rounded-2xl" role="status">
         <p class="text-sm text-gray-900 font-light">
           {{
             contactPage?.successMessage ||
-            "Thank you for your message. We'll get back to you within 24 hours."
+            "Thank you. Your message is with us, and we usually reply within 2 to 3 hours in office hours."
           }}
         </p>
       </div>
-    </div>
+
+      <!-- Not sent -->
+      <p v-if="failed" class="mt-6 text-sm text-red-700" role="alert">
+        Your message could not be sent. Please try again, or write to us on
+        WhatsApp or at {{ displayEmail }}.
+      </p>
+    </PageSection>
+
+    <PageClosing
+      text="Looking for a café, a product or a franchise?"
+      :links="[
+        { label: 'Our brands', to: '/brands' },
+        { label: 'Franchising', to: '/franchising' },
+      ]"
+    />
   </div>
 </template>
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
+import { pageHead } from "~/utils/seo";
 
 const { data: contactPage } = await useSanityQuery(
   "contact-page",
@@ -271,7 +254,7 @@ const { data: contactPage } = await useSanityQuery(
 );
 
 const displayEmail = computed(
-  () => contactPage.value?.email || "hello@banzab.com",
+  () => contactPage.value?.email || "contact@banzab.com",
 );
 const displayLocation = computed(
   () => contactPage.value?.location || "Erbil, Kurdistan Region, Iraq",
@@ -279,11 +262,17 @@ const displayLocation = computed(
 const displayPhone = computed(() => contactPage.value?.phone || null);
 
 const fallbackInquiryTypes = [
-  "Partnership Opportunity",
-  "Investor Relations",
-  "General Inquiry",
-  "Press & Media",
+  "Franchising",
+  "Partnerships & supply",
+  "Catering & events",
+  "Press & media",
+  "General enquiry",
 ];
+
+// The digits of the phone number, for the WhatsApp link.
+const whatsappNumber = computed(
+  () => (displayPhone.value || "+9647504005558").replace(/\D/g, ""),
+);
 
 const displayInquiryTypes = computed(() => {
   return contactPage.value?.inquiryTypes?.length
@@ -291,16 +280,14 @@ const displayInquiryTypes = computed(() => {
     : fallbackInquiryTypes;
 });
 
-useHead({
-  title: "Contact - Banzab",
-  meta: [
-    {
-      name: "description",
-      content:
-        "Contact Banzab to discuss partnership opportunities, investor relations, and general inquiries.",
-    },
-  ],
-});
+useHead(
+  pageHead({
+    title: "Contact | Banzab Co.",
+    description:
+      "Contact Banzab Co. in Erbil by WhatsApp, email or the form, for franchising, partnerships and supply, catering and events, and press.",
+    path: "/contact",
+  }),
+);
 
 const form = reactive({
   type: "",
@@ -325,9 +312,11 @@ if (requestedType) {
 
 const submitting = ref(false);
 const submitted = ref(false);
+const failed = ref(false);
 
 async function submitForm() {
   submitting.value = true;
+  failed.value = false;
 
   try {
     await $fetch("/api/contact", {
@@ -353,6 +342,7 @@ async function submitForm() {
     }, 5000);
   } catch (error) {
     console.error("Form submission error:", error);
+    failed.value = true;
   } finally {
     submitting.value = false;
   }

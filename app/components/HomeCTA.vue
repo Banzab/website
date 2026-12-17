@@ -73,7 +73,7 @@ const routes = [
   {
     title: "Franchising",
     text: "Bring Smoothie Season to your city.",
-    to: "/contact?type=franchising",
+    to: "/franchising",
   },
   {
     title: "Partnerships & supply",

@@ -178,6 +178,7 @@ const activeSocialLinks = computed(() => {
 
 const quickLinks = [
   { name: "Brands", href: "/brands" },
+  { name: "Franchising", href: "/franchising" },
   { name: "Newsroom", href: "/newsroom" },
   { name: "Our Story", href: "/about" },
   { name: "Contact", href: "/contact" },

@@ -22,10 +22,10 @@
             abroad.
           </p>
           <NuxtLink
-            to="/contact?type=franchising"
-            class="inline-block bg-white text-gray-900 px-8 py-3.5 text-sm font-medium hover:bg-gray-100 transition-colors rounded-full"
+            to="/franchising"
+            class="inline-block bg-brand-amber text-gray-900 px-8 py-3.5 text-sm font-medium hover:brightness-95 transition rounded-full"
           >
-            Start a conversation
+            See how it works
           </NuxtLink>
         </div>
       </div>

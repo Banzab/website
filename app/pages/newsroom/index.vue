@@ -1,19 +1,10 @@
 <template>
   <div class="pt-14 md:pt-16">
-    <!-- Header -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-10 md:mb-14">
-      <h1
-        class="text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05] mb-6"
-      >
-        Newsroom
-      </h1>
-      <p
-        class="text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-xl"
-      >
-        News from Banzab Co. and its brands: Smoothie Season, Gravaa and
-        Pyarra.
-      </p>
-    </div>
+    <PageHeader
+      eyebrow="News"
+      title="Newsroom"
+      intro="News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra."
+    />
 
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
       <!-- Nothing published -->

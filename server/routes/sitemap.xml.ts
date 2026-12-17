@@ -1,0 +1,42 @@
+// The list of pages for search engines, built from the fixed pages plus every
+// brand and news post in the content system.
+const SITE = "https://www.banzab.com";
+const SANITY_QUERY_URL =
+  "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
+
+const fixedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact", "/privacy"];
+
+export default defineEventHandler(async (event) => {
+  let brands: string[] = [];
+  let posts: { slug: string; date?: string }[] = [];
+
+  try {
+    const query = `{
+      "brands": *[_type == "brand" && defined(slug.current)].slug.current,
+      "posts": *[_type == "newsroomArticle" && defined(slug.current)] | order(date desc) { "slug": slug.current, date }
+    }`;
+    const data = await $fetch<{ result: { brands: string[]; posts: typeof posts } }>(
+      SANITY_QUERY_URL,
+      { query: { query } },
+    );
+    brands = data.result?.brands || [];
+    posts = data.result?.posts || [];
+  } catch {
+    // If the content system cannot be reached, still serve the fixed pages.
+  }
+
+  const escape = (value: string) =>
+    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const entry = (path: string, lastmod?: string) =>
+    `  <url><loc>${escape(SITE + path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ""}</url>`;
+
+  const lines = [
+    ...fixedPages.map((path) => entry(path)),
+    ...brands.map((slug) => entry(`/brands/${slug}`)),
+    ...posts.map((post) => entry(`/newsroom/${post.slug}`, post.date)),
+  ];
+
+  setHeader(event, "content-type", "application/xml; charset=utf-8");
+  setHeader(event, "cache-control", "public, max-age=3600");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join("\n")}\n</urlset>\n`;
+});
