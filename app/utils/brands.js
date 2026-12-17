@@ -4,6 +4,7 @@
 // name, category and tagline from the content system.
 export const brandCopy = {
   "smoothie-season": {
+    photo: "card-smoothie-season",
     order: 1,
     name: "Smoothie Season",
     label: "Smoothies, coffee & shakes",
@@ -13,6 +14,7 @@ export const brandCopy = {
       "Smoothie Season is a café brand from Erbil, Iraq: smoothies, coffee, matcha and protein shakes made when you order. 12 cafés open or under construction.",
   },
   gravaa: {
+    photo: "card-gravaa",
     order: 2,
     name: "Gravaa",
     label: "Coffee & matcha",
@@ -22,6 +24,7 @@ export const brandCopy = {
       "Gravaa is the coffee and matcha brand of Banzab Co. in Erbil, Iraq. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
   },
   pyarra: {
+    photo: "card-pyarra",
     order: 3,
     name: "Pyarra",
     label: "Packaged snacks",
@@ -44,14 +47,11 @@ export function presentBrands(brands, translated) {
         displayName: copy.name || brand.name,
         displayLabel: copy.label || brand.category,
         displayText: copy.text || brand.tagline,
+        // The card photo kept with the site (public/photos), if this brand has one.
+        displayPhoto: copy.photo || null,
       };
     })
     .sort((a, b) => a.displayOrder - b.displayOrder);
-}
-
-function hexToRgba(hex, alpha) {
-  const num = parseInt(hex.replace("#", ""), 16);
-  return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
 }
 
 function adjustBrightness(hex, amount) {
@@ -72,17 +72,17 @@ export function brandCardBackground(brand) {
   };
 }
 
-// Shade over the card so the text stays readable. `minimum` raises the shade
-// for cards that carry more text.
-export function brandCardOverlay(brand, minimum = 0) {
-  const opacity = Math.max((brand.cardOverlayIntensity ?? 40) / 100, minimum);
-  const hex = brand.cardColor?.hex;
-  if (brand.cardImage && hex) {
+// Shade over the card so the words stay readable. Over a photo it is a short
+// dark fade at the top and the bottom, where the words sit, and the middle of
+// the photo is left as it was taken.
+export function brandCardOverlay(brand) {
+  if (brand.displayPhoto || brand.cardImage) {
     return {
-      background: `linear-gradient(to top, ${hexToRgba(hex, opacity)} 0%, ${hexToRgba(hex, opacity * 0.4)} 50%, transparent 100%)`,
+      background:
+        "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 32%, rgba(0,0,0,0) 62%), linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 22%)",
     };
   }
   return {
-    background: `linear-gradient(to top, rgba(0,0,0,${opacity}) 0%, rgba(0,0,0,${opacity * 0.3}) 50%, transparent 100%)`,
+    background: "linear-gradient(to top, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.12) 50%, transparent 100%)",
   };
 }

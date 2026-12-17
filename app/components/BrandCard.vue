@@ -7,7 +7,16 @@
     >
       <!-- Photo -->
       <img
-        v-if="brand.cardImage"
+        v-if="brand.displayPhoto"
+        :src="`/photos/${brand.displayPhoto}-1800.jpg`"
+        :srcset="`/photos/${brand.displayPhoto}-900.jpg 900w, /photos/${brand.displayPhoto}-1800.jpg 1800w`"
+        sizes="(min-width: 1280px) 1150px, 100vw"
+        :alt="brand.displayName"
+        loading="lazy"
+        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+      />
+      <img
+        v-else-if="brand.cardImage"
         :src="urlFor(brand.cardImage).width(1600).auto('format').url()"
         :alt="brand.displayName"
         loading="lazy"
@@ -24,7 +33,7 @@
       <!-- Shade for readable text -->
       <div
         class="absolute inset-0"
-        :style="brandCardOverlay(brand, 0.55)"
+        :style="brandCardOverlay(brand)"
       ></div>
 
       <div
