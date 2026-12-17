@@ -30,7 +30,7 @@
         </div>
 
         <!-- Desktop navigation, in the middle column so it is centred without overlapping -->
-        <div class="hidden md:flex items-center gap-8 lg:gap-10">
+        <div class="hidden md:flex items-center gap-6 lg:gap-10 whitespace-nowrap">
           <NuxtLink
             v-for="item in navigation"
             :key="item.name"
@@ -44,10 +44,12 @@
 
         <!-- Get in touch Button - Desktop -->
         <div class="hidden md:flex items-center gap-3 justify-self-end">
-          <LanguageButton />
+          <!-- On narrower screens the button is the globe alone, so the menu keeps its room -->
+          <LanguageButton class="hidden lg:block" />
+          <LanguageButton compact class="lg:hidden" />
           <NuxtLink
             :to="$lp('/contact')"
-            class="inline-flex items-center h-10 bg-brand-amber text-gray-900 px-5 text-sm font-medium hover:brightness-95 transition rounded-full"
+            class="inline-flex items-center h-10 bg-brand-amber text-gray-900 px-5 text-sm font-medium whitespace-nowrap hover:brightness-95 transition rounded-full"
           >
             {{ C.nav?.getInTouch ?? "Get in touch" }}
           </NuxtLink>
