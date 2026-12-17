@@ -1,296 +1,225 @@
 <template>
   <div v-if="company" class="pt-14 md:pt-16">
-    <!-- Back Link + Header -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-24">
+    <!-- Back link -->
+    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-6">
       <NuxtLink
         :to="$lp('/brands')"
-        class="inline-flex items-center gap-2 text-sm text-gray-400 font-light hover:text-gray-900 transition-colors mb-6"
+        class="inline-flex items-center gap-2 text-sm text-gray-400 font-light hover:text-gray-900 transition-colors"
       >
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-            d="M7 17l-4-4m0 0l4-4m-4 4h18"
-          />
+        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 17l-4-4m0 0l4-4m-4 4h18" />
         </svg>
         <span>Brands</span>
       </NuxtLink>
-
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-end">
-        <div class="md:col-span-7">
-          <h1
-            class="text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05] mb-6"
-          >
-            {{ company.name }}
-          </h1>
-
-          <p
-            class="text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-xl"
-          >
-            {{ company.description }}
-          </p>
-
-          <!-- Instagram Link -->
-          <a
-            v-if="company.instagramUrl"
-            :href="company.instagramUrl"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-2 mt-6 border border-gray-200 px-4 py-2 rounded-full text-sm font-light text-gray-500 hover:text-gray-900 hover:border-gray-400 transition-colors"
-          >
-            <svg
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="2" y="2" width="20" height="20" rx="5" />
-              <circle cx="12" cy="12" r="5" />
-              <circle
-                cx="17.5"
-                cy="6.5"
-                r="1"
-                fill="currentColor"
-                stroke="none"
-              />
-            </svg>
-            <span>Follow on Instagram</span>
-            <svg
-              class="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M7 17L17 7M17 7H7M17 7v10"
-              />
-            </svg>
-          </a>
-        </div>
-
-        <div class="md:col-span-5">
-          <div class="grid grid-cols-2 gap-x-8 gap-y-6">
-            <div>
-              <div
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-1.5"
-              >
-                Sector
-              </div>
-              <div class="text-sm text-gray-900 font-light">
-                {{ company.sector }}
-              </div>
-            </div>
-            <div>
-              <div
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-1.5"
-              >
-                Founded
-              </div>
-              <div class="text-sm text-gray-900 font-light">
-                {{ company.founded }}
-              </div>
-            </div>
-            <div>
-              <div
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-1.5"
-              >
-                Location
-              </div>
-              <div class="text-sm text-gray-900 font-light">
-                {{ company.location }}
-              </div>
-            </div>
-            <div v-if="company.metaLabel && company.metaValue">
-              <div
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-1.5"
-              >
-                {{ company.metaLabel }}
-              </div>
-              <div class="text-sm text-gray-900 font-light">
-                {{ company.metaValue }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <PyarraStockists v-if="brandSlug === 'pyarra'" />
+    <!-- The same opening as every inner page -->
+    <PageHeader
+      :eyebrow="page.eyebrow || company.category"
+      :title="displayName"
+      :intro="page.lead || company.description"
+    >
+      <a
+        v-if="company.instagramUrl"
+        :href="company.instagramUrl"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 border border-gray-200 px-4 py-2 rounded-full text-sm font-light text-gray-500 hover:text-gray-900 hover:border-gray-400 transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Follow on Instagram</span>
+      </a>
+    </PageHeader>
+
+    <!-- Wide photo -->
+    <div v-if="page.hero" class="max-w-6xl mx-auto px-6 md:px-8">
+      <img
+        v-bind="photo(page.hero.photo, 'wide')"
+        sizes="(min-width: 1152px) 1088px, 100vw"
+        width="2000"
+        height="1125"
+        fetchpriority="high"
+        :alt="page.hero.alt"
+        class="w-full aspect-[4/3] md:aspect-[16/9] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
+      />
+    </div>
+
+    <!-- Facts -->
+    <div v-if="facts.length" class="max-w-6xl mx-auto px-6 md:px-8 mt-8 md:mt-10 mb-4 md:mb-6">
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6">
+        <div v-for="fact in facts" :key="fact.label">
+          <dt class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-1.5">{{ fact.label }}</dt>
+          <dd class="text-sm text-gray-900 font-light leading-relaxed">{{ fact.value }}</dd>
+        </div>
+      </dl>
+    </div>
 
     <!-- About -->
-    <div
-      v-if="company.aboutHeading || company.aboutBody"
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-20 md:mb-28"
-    >
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
-        <div>
-          <p
-            class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
-          >
-            About
-          </p>
-          <h2
-            class="text-3xl md:text-4xl font-light text-gray-900 tracking-tight leading-tight"
-          >
-            {{ company.aboutHeading }}
-          </h2>
-        </div>
-        <div v-if="company.aboutBody">
-          <template v-for="block in company.aboutBody" :key="block._key">
-            <p class="text-base text-gray-500 font-light leading-relaxed mb-6">
-              {{ extractText(block) }}
-            </p>
-          </template>
-        </div>
-      </div>
-    </div>
-
-    <!-- Gallery -->
-    <div
-      v-if="company.galleryImages && company.galleryImages.length"
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-20 md:mb-28"
-    >
+    <PageSection v-if="about.heading" label="About" :title="about.heading">
       <p
-        class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-8"
+        v-for="(paragraph, index) in about.paragraphs"
+        :key="index"
+        class="text-base md:text-lg text-gray-500 font-light leading-relaxed mb-6 last:mb-0 max-w-2xl"
       >
-        Gallery
+        {{ paragraph }}
       </p>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-        <div
-          v-for="(image, index) in company.galleryImages"
-          :key="image._key"
-          class="overflow-hidden rounded-2xl"
-          :class="index === 0 ? 'col-span-2 row-span-2' : ''"
-        >
-          <img
-            :src="
-              urlFor(image)
-                .width(index === 0 ? 1200 : 600)
-                .height(index === 0 ? 800 : 400)
-                .auto('format')
-                .url()
-            "
-            :alt="image.alt || company.name"
-            class="w-full h-full object-cover aspect-[3/2] hover:scale-105 transition-transform duration-500"
-            :class="index === 0 ? 'aspect-auto min-h-full' : ''"
-          />
-        </div>
-      </div>
-    </div>
+    </PageSection>
 
-    <!-- Highlights -->
-    <div
-      v-if="company.highlights && company.highlights.length"
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-20 md:mb-28"
-    >
+    <!-- The range, with a photo each -->
+    <PageSection v-if="page.ranges" :label="page.ranges.label" :title="page.ranges.heading">
       <div
-        class="grid grid-cols-1 md:grid-cols-3 gap-px bg-gray-200 rounded-2xl overflow-hidden"
+        class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6"
+        :class="page.ranges.items.length > 2 ? 'lg:grid-cols-3' : ''"
       >
-        <div
-          v-for="(highlight, index) in company.highlights"
-          :key="highlight._key"
-          class="bg-white p-8 md:p-10 text-center"
+        <component
+          :is="range.category ? NuxtLink : 'div'"
+          v-for="range in page.ranges.items"
+          :key="range.name"
+          :to="range.category ? $lp(`/brands/${brandSlug}/${range.category}`) : undefined"
+          class="group block"
         >
-          <div
-            class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 mb-5"
-          >
-            <span class="text-sm font-light text-gray-900">{{
-              String(index + 1).padStart(2, "0")
-            }}</span>
+          <div class="overflow-hidden rounded-2xl bg-gray-100">
+            <img
+              v-bind="photo(range.photo)"
+              sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 100vw"
+              width="1280"
+              height="1600"
+              loading="lazy"
+              :alt="range.alt"
+              class="w-full aspect-[4/5] object-cover transition-transform duration-700"
+              :class="range.category ? 'group-hover:scale-[1.03]' : ''"
+            />
           </div>
-          <h3 class="text-lg font-light text-gray-900 tracking-tight mb-2">
-            {{ highlight.title }}
-          </h3>
-          <p class="text-sm text-gray-500 font-light leading-relaxed">
-            {{ highlight.description }}
-          </p>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-light text-gray-900 tracking-tight mb-1.5">{{ range.name }}</h3>
+              <p class="text-sm text-gray-500 font-light leading-relaxed">{{ range.text }}</p>
+            </div>
+            <span
+              v-if="range.category"
+              class="mt-1 flex-shrink-0 text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180"
+              aria-hidden="true"
+            >→</span>
+          </div>
+        </component>
+      </div>
+    </PageSection>
+
+    <!-- Short silent clips. They start when they come into view. -->
+    <PageSection
+      v-if="page.clips"
+      :label="page.clips.label"
+      :title="page.clips.heading"
+      :text="page.clips.text"
+    >
+      <div class="grid grid-cols-3 gap-2 md:gap-4">
+        <div
+          v-for="clip in page.clips.items"
+          :key="clip.file"
+          class="overflow-hidden rounded-xl md:rounded-2xl bg-gray-900"
+        >
+          <video
+            data-brand-clip
+            muted
+            loop
+            playsinline
+            preload="none"
+            :poster="`/video/${brandSlug}/${clip.file}.jpg`"
+            :aria-label="clip.label"
+            width="720"
+            height="1280"
+            class="block w-full aspect-[9/16] object-cover"
+          >
+            <source :src="`/video/${brandSlug}/${clip.file}.mp4`" type="video/mp4" />
+          </video>
         </div>
+      </div>
+    </PageSection>
+
+    <!-- Photos -->
+    <div v-if="page.gallery" class="max-w-6xl mx-auto px-6 md:px-8">
+      <div class="border-t border-gray-200 py-14 md:py-20 grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
+        <img
+          v-for="item in page.gallery"
+          :key="item.photo"
+          v-bind="photo(item.photo)"
+          sizes="(min-width: 1152px) 352px, (min-width: 768px) 32vw, 48vw"
+          width="1280"
+          height="1600"
+          loading="lazy"
+          :alt="item.alt"
+          class="w-full aspect-[4/5] object-cover rounded-xl md:rounded-2xl bg-gray-100"
+        />
       </div>
     </div>
 
-    <!-- Product Categories -->
-    <div
-      v-if="company.productCategories && company.productCategories.length"
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-20 md:mb-28"
+    <!-- Cafés, each opening in Google Maps -->
+    <PageSection
+      v-if="page.cafes"
+      anchor="cafes"
+      :label="page.cafes.label"
+      :title="page.cafes.heading"
+      :text="page.cafes.text"
     >
-      <div class="text-center mb-14 md:mb-20">
-        <p
-          class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
-        >
-          Products
-        </p>
-        <h2
-          class="text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 tracking-tight leading-tight mb-5"
-        >
-          {{ company.productSectionTitle || "Our products" }}
-        </h2>
-        <p
-          v-if="company.productSectionSubtitle"
-          class="text-base text-gray-500 font-light max-w-lg mx-auto"
-        >
-          {{ company.productSectionSubtitle }}
-        </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
+        <ul class="border-t border-gray-200">
+          <li v-for="cafe in page.cafes.open" :key="cafe.name" class="border-b border-gray-200">
+            <a
+              :href="cafe.mapUrl"
+              target="_blank"
+              rel="noopener"
+              class="group flex items-center justify-between gap-4 py-4 text-lg font-light text-gray-900 hover:text-gray-500 transition-colors"
+            >
+              <span>{{ cafe.name }}<span class="sr-only"> (opens in Google Maps)</span></span>
+              <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 17L17 7M17 7H7M17 7v10" />
+              </svg>
+            </a>
+          </li>
+        </ul>
+        <div>
+          <img
+            v-bind="photo(page.cafes.photo, 'wide')"
+            sizes="(min-width: 1024px) 340px, 100vw"
+            width="2000"
+            height="1125"
+            loading="lazy"
+            :alt="page.cafes.photoAlt"
+            class="w-full aspect-[16/9] object-cover rounded-2xl bg-gray-900"
+          />
+          <p class="mt-4 text-sm text-gray-500 font-light leading-relaxed">{{ page.cafes.next }}</p>
+        </div>
       </div>
+    </PageSection>
 
-      <!-- Category Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Product ranges from the content system, when the page has no photo cards for them -->
+    <PageSection
+      v-if="!page.ranges && company.productCategories && company.productCategories.length"
+      :label="page.menu?.label || 'Products'"
+      :title="page.menu?.heading || company.productSectionTitle || 'Our products'"
+      :text="page.menu?.text || ''"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden">
         <NuxtLink
           v-for="cat in company.productCategories"
           :key="cat._key"
           :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
-          class="group block"
+          class="group bg-white p-6 md:p-8 hover:bg-stone-50 transition-colors"
         >
-          <div
-            class="rounded-2xl border border-gray-100 p-8 hover:border-gray-300 transition-colors"
-          >
-            <div class="flex items-center justify-between mb-5">
-              <h3 class="text-lg font-light text-gray-900 tracking-tight">
-                {{ cat.name }}
-              </h3>
-              <div
-                class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center group-hover:bg-gray-50 transition-colors"
-              >
-                <svg
-                  class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform rtl:rotate-180"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
-                    d="M17 8l4 4m0 0l-4 4m4-4H3"
-                  />
-                </svg>
-              </div>
-            </div>
-            <p
-              v-if="cat.description"
-              class="text-sm text-gray-500 font-light leading-relaxed mb-4"
-            >
-              {{ cat.description }}
-            </p>
-            <span class="text-xs text-gray-400 font-medium">
-              {{ cat.products?.length || 0 }}
-              {{ cat.products?.length === 1 ? "product" : "products" }}
-            </span>
+          <div class="flex items-center justify-between gap-4 mb-2">
+            <h3 class="text-xl font-light text-gray-900 tracking-tight">{{ cat.name }}</h3>
+            <span class="text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180" aria-hidden="true">→</span>
           </div>
+          <p class="text-sm text-gray-500 font-light leading-relaxed">
+            {{ page.menu?.lines?.[cat.slug.current] || cat.description }}
+          </p>
         </NuxtLink>
       </div>
-    </div>
+    </PageSection>
 
     <!-- Franchising: Smoothie Season is the brand we franchise -->
     <div
@@ -319,67 +248,8 @@
       </div>
     </div>
 
-    <!-- CTA -->
-    <div
-      v-if="company.ctaHeading"
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20"
-    >
-      <div class="bg-gray-950 rounded-3xl p-10 md:p-14 lg:p-20 text-center">
-        <h2
-          class="text-3xl md:text-4xl font-light text-white tracking-tight mb-5 leading-tight"
-        >
-          {{ company.ctaHeading }}
-        </h2>
-        <p
-          v-if="company.ctaDescription"
-          class="text-base text-gray-400 font-light leading-relaxed max-w-lg mx-auto mb-8"
-        >
-          {{ company.ctaDescription }}
-        </p>
-        <a
-          v-if="isExternalCtaLink"
-          :href="company.ctaButtonLink"
-          target="_blank"
-          rel="noopener"
-          class="inline-flex items-center gap-3 text-white border border-white/30 px-8 py-3.5 rounded-full text-sm font-medium hover:bg-white/10 hover:border-white/50 transition-all"
-        >
-          <span>{{ company.ctaButtonText || "Get in Touch" }}</span>
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M7 17L17 7M17 7H7M17 7v10"
-            />
-          </svg>
-        </a>
-        <NuxtLink
-          v-else
-          :to="$lp(company.ctaButtonLink || '/contact')"
-          class="inline-flex items-center gap-3 text-white border border-white/30 px-8 py-3.5 rounded-full text-sm font-medium hover:bg-white/10 hover:border-white/50 transition-all"
-        >
-          <span>{{ company.ctaButtonText || "Get in Touch" }}</span>
-          <svg
-            class="w-4 h-4 rtl:rotate-180"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M17 8l4 4m0 0l-4 4m4-4H3"
-            />
-          </svg>
-        </NuxtLink>
-      </div>
-    </div>
+    <!-- The same quiet last line as every inner page -->
+    <PageClosing v-if="page.closing" :text="page.closing.text" :links="page.closing.links" />
   </div>
 
   <!-- 404 -->
@@ -405,8 +275,9 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
-import { urlFor } from "~/utils/sanity";
 import { brandCopy } from "~/utils/brands";
+import { brandPages, brandPhoto } from "~/utils/brandPages";
+import { NuxtLink } from "#components";
 import { SITE_URL, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
 
 const props = defineProps({
@@ -462,11 +333,51 @@ function extractText(block) {
   return block.children.map((child) => child.text).join("");
 }
 
-const isExternalCtaLink = computed(() => {
-  const link = company.value?.ctaButtonLink;
-  if (!link) return false;
-  return link.startsWith("http://") || link.startsWith("https://");
+// What this page says and shows. A brand without an entry falls back to its
+// own text from the content system and simply has no photos.
+const page = computed(() => brandPages[props.brandSlug] || {});
+const displayName = computed(() => brandCopy[props.brandSlug]?.name || company.value?.name);
+
+const facts = computed(() => {
+  if (page.value.facts) return page.value.facts;
+  const brand = company.value || {};
+  return [
+    { label: "Sector", value: brand.sector },
+    { label: "Founded", value: brand.founded },
+    { label: "Location", value: brand.location },
+  ].filter((fact) => fact.value);
 });
+
+const about = computed(() => {
+  if (page.value.about) return page.value.about;
+  const brand = company.value || {};
+  return { heading: brand.aboutHeading, paragraphs: (brand.aboutBody || []).map(extractText) };
+});
+
+const photo = (name, shape) => brandPhoto(props.brandSlug, name, shape);
+
+// The clips are silent and short. Each one loads and plays only while it is on
+// screen, and none starts by itself for a visitor who has asked for reduced motion.
+let clipObserver = null;
+onMounted(() => {
+  const clips = [...document.querySelectorAll("video[data-brand-clip]")];
+  if (!clips.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    clips.forEach((clip) => (clip.controls = true));
+    return;
+  }
+  clipObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) entry.target.play().catch(() => {});
+        else entry.target.pause();
+      }
+    },
+    { threshold: 0.35 },
+  );
+  clips.forEach((clip) => clipObserver.observe(clip));
+});
+onBeforeUnmount(() => clipObserver?.disconnect());
 
 // Search and sharing tags. The title and description come from the shared
 // brand copy, so the page is described the same way everywhere.
@@ -476,7 +387,7 @@ usePageStatus({ missing: !company.value, failed: Boolean(loadError.value) });
 
 useHead(() => {
   if (!company.value) return missingPageHead();
-  const name = company.value.name;
+  const name = displayName.value;
   const path = `/brands/${props.brandSlug}`;
   const description = brandSeo.value.seoDescription || company.value.description;
   return {
@@ -484,6 +395,7 @@ useHead(() => {
       title: brandSeo.value.seoTitle || `${name} | Banzab Co.`,
       description,
       path,
+      ...(page.value.hero ? { image: `${SITE_URL}${photo(page.value.hero.photo, "wide").src}` } : {}),
     }),
     script: [
       jsonLd({

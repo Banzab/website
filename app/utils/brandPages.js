@@ -1,0 +1,210 @@
+// What each brand's own page says and shows. The words live here, beside the
+// photos they sit next to, so the page reads the same way as the rest of the
+// site. Product ranges and products still come from the content system.
+//
+// Photos are in public/photos/brands/<brand>/, as <name>-640.jpg and
+// <name>-1280.jpg for upright tiles, and <name>-1100.jpg and <name>-2000.jpg
+// for the wide photo at the top.
+
+export const brandPages = {
+  "smoothie-season": {
+    eyebrow: "Smoothies, coffee & shakes",
+    lead: "A café brand from Erbil. We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
+    facts: [
+      { label: "Founded", value: "2019" },
+      { label: "Home", value: "Erbil, Iraq" },
+      { label: "Cafés", value: "12 open or under construction" },
+      { label: "On the menu", value: "Smoothies, coffee, matcha, shakes" },
+    ],
+    hero: {
+      photo: "storefront",
+      alt: "A Smoothie Season café in Erbil at night, with guests at the tables inside",
+    },
+    about: {
+      heading: "It started with one kiosk.",
+      paragraphs: [
+        "Smoothie Season opened in May 2019 as a kiosk at 32 Park in Erbil, with smoothies at the centre of the menu. The kiosk is still there, remodelled.",
+        "The menu has grown since then: coffee from Gravaa, our own coffee brand, then matcha, frappés, iced drinks and a pastry case. The order of things has not changed. Smoothies come first, and nothing is made before you ask for it.",
+        "We don't deliver. We would rather you came out, met someone and had your drink the minute it was made.",
+      ],
+    },
+    clips: {
+      label: "At the counter",
+      heading: "Made when you order it.",
+      text: "Filmed in our cafés in Erbil.",
+      items: [
+        { file: "latte-art", label: "A barista pouring latte art" },
+        { file: "over-ice", label: "Coffee poured over ice in a Smoothie Season cup" },
+        { file: "iced-latte", label: "A barista building an iced latte at the counter" },
+      ],
+    },
+    gallery: [
+      { photo: "smoothie-in-hand", alt: "A smoothie in a Smoothie Season cup, held in two hands" },
+      { photo: "iced-drinks", alt: "Four iced drinks in a row" },
+      { photo: "barista", alt: "A Smoothie Season barista holding a coffee at the counter" },
+      { photo: "pastry", alt: "A pain au chocolat beside a Smoothie Season coffee cup" },
+      { photo: "cafe-interior", alt: "Tables and stairs inside a Smoothie Season café" },
+      { photo: "friends", alt: "Two friends with smoothies in a park" },
+    ],
+    cafes: {
+      label: "Cafés",
+      heading: "Seven cafés in Erbil.",
+      text: "Each name opens the café in Google Maps.",
+      photo: "kiosk-night",
+      photoAlt: "The Smoothie Season kiosk at 32 Park in Erbil at night",
+      open: [
+        { name: "Erbil Avenue", mapUrl: "https://share.google/28LY1XRJCq9xWWrOI" },
+        { name: "32 Park", mapUrl: "https://share.google/hNpGSTVyHRbYWWsi8" },
+        { name: "Mass City", mapUrl: "https://share.google/cEU7AcEsa04IlVaGv" },
+        { name: "Baxtyari", mapUrl: "https://share.google/CUYljLQk27crjhzvg" },
+        { name: "Runaki", mapUrl: "https://share.google/qauwWLsXHoBvRVO6d" },
+        { name: "Bahrka Rd", mapUrl: "https://share.google/ZiBzZCOP47cmSZrHx" },
+        { name: "60m Street", mapUrl: "https://share.google/vvYNHiBYzDET8YqGx" },
+      ],
+      next: "We're preparing the next Smoothie Season cafés in Sulaymaniyah, Zakho and Erbil.",
+    },
+    menu: {
+      label: "Menu",
+      heading: "What we serve.",
+      text: "Smoothies first, then everything that goes with them.",
+      // One line per range, by its address. A range without a line keeps its own.
+      lines: {
+        smoothies: "Fruit blended when you order. Where we started, and still what most people come for.",
+        "protein-shakes": "Blended with protein, for before or after training.",
+        frappes: "Cold, blended and rich.",
+        "iced-drinks": "Iced coffees, teas and fruit drinks for warm days.",
+        "hot-drinks": "Espresso drinks made with Gravaa coffee, hot chocolate and matcha.",
+        "bakery-pastry": "Croissants, pain au chocolat and small pastries to go with your cup.",
+      },
+    },
+    closing: {
+      text: "good call.",
+      links: [
+        { label: "Franchising", to: "/franchising" },
+        { label: "Get in touch", to: "/contact" },
+      ],
+    },
+  },
+
+  gravaa: {
+    eyebrow: "Coffee & matcha",
+    lead: "Our coffee and matcha brand. Signature Crema is roasted in Italy and poured in every Smoothie Season café.",
+    facts: [
+      { label: "Home", value: "Erbil, Iraq" },
+      { label: "Coffee", value: "Signature Crema, roasted in Italy" },
+      { label: "Matcha", value: "Ceremonial grade, Kagoshima" },
+      { label: "Served at", value: "Every Smoothie Season café" },
+    ],
+    hero: { photo: "beans", alt: "Roasted coffee beans spread across a tray" },
+    about: {
+      heading: "We serve it ourselves first.",
+      paragraphs: [
+        "Gravaa is the coffee we pour in our own cafés every day. Signature Crema, our espresso blend, is roasted in Italy and served in every Smoothie Season café.",
+        "The matcha is ceremonial grade from Kagoshima in Japan, packed in a 30 g tin.",
+        "We offer both to cafés, restaurants and hotels.",
+      ],
+    },
+    ranges: {
+      label: "The range",
+      heading: "Coffee and matcha.",
+      items: [
+        {
+          name: "Signature Crema",
+          text: "Our espresso blend, roasted in Italy and poured in every Smoothie Season café.",
+          photo: "coffee-pour",
+          alt: "Coffee poured from one cup into another",
+        },
+        {
+          name: "Matcha",
+          text: "Ceremonial grade matcha from Kagoshima, Japan, in a 30 g tin.",
+          photo: "matcha-whisk",
+          alt: "Matcha whisked in a black bowl",
+          category: "matcha",
+        },
+      ],
+    },
+    gallery: [
+      { photo: "cups", alt: "Cups of coffee seen from above on a steel counter" },
+      { photo: "iced-lattes", alt: "Two iced lattes on a steel table" },
+      { photo: "stacked-cups", alt: "Coffee poured into a stack of cups" },
+      { photo: "matcha-pour", alt: "Matcha poured into a white cup" },
+      { photo: "matcha-tin", alt: "A tin of Gravaa ceremonial grade matcha" },
+      { photo: "cup-in-hand", alt: "A guest holding a cup and saucer" },
+    ],
+    closing: {
+      text: "Serve Gravaa in your café, restaurant or hotel.",
+      links: [{ label: "Get in touch", to: "/contact" }],
+    },
+  },
+
+  pyarra: {
+    eyebrow: "Packaged snacks",
+    lead: "Packaged snacks from Erbil: ten bars, two granolas and four 60 ml shots, for the café, the gym and the way to work.",
+    facts: [
+      { label: "Home", value: "Erbil, Iraq" },
+      { label: "Range", value: "Bars, granola, shots" },
+      { label: "Find it at", value: "Smoothie Season cafés, retailers, markets and gyms" },
+    ],
+    hero: {
+      photo: "bars-over-eyes",
+      alt: "A woman holding two Pyarra bars over her eyes against a blue sky",
+    },
+    about: {
+      heading: "Snacks we wanted on our own counter.",
+      paragraphs: [
+        "Pyarra came out of a simple frustration: we could not find packaged snacks in Erbil that we wanted to eat ourselves or sell in our own cafés. So we developed our own.",
+        "The range began with protein bars and granola. It now includes four 60 ml shots: Energy, Immune, Power and Skinny. Every pack says plainly what is inside.",
+        "You will find Pyarra in every Smoothie Season café, and at retailers, markets and gyms in Erbil.",
+      ],
+    },
+    ranges: {
+      label: "The range",
+      heading: "Bars, granola and shots.",
+      items: [
+        {
+          name: "Bars",
+          text: "Ten bars, from pistachio to pineapple and lemon.",
+          photo: "bar-pistachio",
+          alt: "A Pyarra pistachio bar on a bed of pistachios",
+          category: "snack-bars",
+        },
+        {
+          name: "Granola",
+          text: "Two granolas: oat and cranberry, and protein strawberry.",
+          photo: "granola-boxes",
+          alt: "Two boxes of Pyarra granola held up against the sky",
+          category: "granolas",
+        },
+        {
+          name: "Shots",
+          text: "Four 60 ml shots: Energy, Immune, Power and Skinny.",
+          photo: "shots",
+          alt: "Pyarra 60 ml shots standing together",
+          category: "functional-shots",
+        },
+      ],
+    },
+    gallery: [
+      { photo: "bar-lemon", alt: "A Pyarra pineapple and lemon bar on lemon slices" },
+      { photo: "bar-blueberry", alt: "A Pyarra blackcurrant and blueberry bar on blueberries" },
+      { photo: "bars-plate", alt: "A hand taking a Pyarra bar from a plate" },
+      { photo: "shots-tray", alt: "Pyarra shots piled on a tray" },
+      { photo: "court", alt: "Pyarra bars and granola beside a tote bag on a tennis court" },
+      { photo: "bar-bite", alt: "A woman about to bite a Pyarra bar" },
+    ],
+    closing: {
+      text: "Stock Pyarra in your shop, market, gym or café.",
+      links: [{ label: "Get in touch", to: "/contact" }],
+    },
+  },
+};
+
+// Addresses of one brand photo, small and large, for a tile or the wide photo.
+export function brandPhoto(brandSlug, name, shape = "tile") {
+  const [small, large] = shape === "wide" ? [1100, 2000] : [640, 1280];
+  const base = `/photos/brands/${brandSlug}/${name}`;
+  return {
+    src: `${base}-${large}.jpg`,
+    srcset: `${base}-${small}.jpg ${small}w, ${base}-${large}.jpg ${large}w`,
+  };
+}
