@@ -51,9 +51,8 @@
                     class="mt-5 md:mt-6 text-sm md:text-lg text-white/80 font-light leading-relaxed max-w-xl"
                   >
                     <template v-if="L.heroText">{{ L.heroText }}</template>
-                  <template v-else>Banzab is the Erbil company behind Smoothie Season, Gravaa
-                    and Pyarra. We build food and beverage brands, and stay
-                    involved in how their products are made, supplied and sold.</template>
+                  <template v-else>We build food and beverage brands in Erbil, and run them
+                  ourselves.</template>
                   </p>
                   <div class="mt-6 md:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <NuxtLink
