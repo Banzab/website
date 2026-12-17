@@ -3,7 +3,7 @@
     <!-- Back Link + Header -->
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-24">
       <NuxtLink
-        to="/brands"
+        :to="$lp('/brands')"
         class="inline-flex items-center gap-2 text-sm text-gray-400 font-light hover:text-gray-900 transition-colors mb-6"
       >
         <svg
@@ -249,7 +249,7 @@
         <NuxtLink
           v-for="cat in company.productCategories"
           :key="cat._key"
-          :to="`/brands/${brandSlug}/${cat.slug.current}`"
+          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
           class="group block"
         >
           <div
@@ -263,7 +263,7 @@
                 class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center group-hover:bg-gray-50 transition-colors"
               >
                 <svg
-                  class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform"
+                  class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform rtl:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -310,7 +310,7 @@
           </p>
         </div>
         <NuxtLink
-          to="/franchising"
+          :to="$lp('/franchising')"
           class="inline-flex items-center gap-3 flex-shrink-0 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
         >
           <span>Smoothie Season franchise</span>
@@ -360,12 +360,12 @@
         </a>
         <NuxtLink
           v-else
-          :to="company.ctaButtonLink || '/contact'"
+          :to="$lp(company.ctaButtonLink || '/contact')"
           class="inline-flex items-center gap-3 text-white border border-white/30 px-8 py-3.5 rounded-full text-sm font-medium hover:bg-white/10 hover:border-white/50 transition-all"
         >
           <span>{{ company.ctaButtonText || "Get in Touch" }}</span>
           <svg
-            class="w-4 h-4"
+            class="w-4 h-4 rtl:rotate-180"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -394,7 +394,7 @@
         The company you're looking for doesn't exist or has been moved.
       </p>
       <NuxtLink
-        to="/brands"
+        :to="$lp('/brands')"
         class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
       >
         Browse Brands

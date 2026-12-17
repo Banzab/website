@@ -44,28 +44,29 @@
                     <span
                       class="block text-4xl md:text-5xl xl:text-6xl font-light tracking-tight leading-[1.05]"
                     >
-                      {{ homepage?.heroHeading || "Built on higher ground." }}
+                      {{ home?.heroHeading || "Built on higher ground." }}
                     </span>
                   </h1>
                   <p
                     class="mt-5 md:mt-6 text-sm md:text-lg text-white/80 font-light leading-relaxed max-w-xl"
                   >
-                    Banzab is the Erbil company behind Smoothie Season, Gravaa
+                    <template v-if="L.heroText">{{ L.heroText }}</template>
+                  <template v-else>Banzab is the Erbil company behind Smoothie Season, Gravaa
                     and Pyarra. We build food and beverage brands, and stay
-                    involved in how their products are made, supplied and sold.
+                    involved in how their products are made, supplied and sold.</template>
                   </p>
                   <div class="mt-6 md:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <NuxtLink
-                      to="/brands"
+                      :to="$lp('/brands')"
                       class="inline-block bg-white text-gray-900 px-6 py-3 text-sm font-medium hover:bg-gray-100 transition-colors rounded-full"
                     >
-                      Meet the brands
+                      {{ L.meetBrands ?? "Meet the brands" }}
                     </NuxtLink>
                     <NuxtLink
-                      to="/franchising"
+                      :to="$lp('/franchising')"
                       class="text-sm font-medium text-white hover:text-white/70 transition-colors"
                     >
-                      Franchising →
+                      {{ L.franchising ?? "Franchising →" }}
                     </NuxtLink>
                   </div>
                 </div>
@@ -78,7 +79,7 @@
                   <NuxtLink
                     v-for="item in homepage.brandShowcaseLogos"
                     :key="item._key"
-                    :to="(item.link?.startsWith('/') ? item.link : `/${item.link}`) || '/brands'"
+                    :to="$lp((item.link?.startsWith('/') ? item.link : `/${item.link}`) || '/brands')"
                     class="group block"
                   >
                     <img
@@ -99,15 +100,15 @@
 
     <!-- Sections, on one continuous sheet of paper -->
     <div class="home-paper bg-paper">
-    <HomeQuoteStats :data="homepage" />
-    <HomeBrands :data="homepage" />
+    <HomeQuoteStats :data="home" />
+    <HomeBrands :data="home" />
     <HomeFootprint />
-    <HomeWhyBanzab :data="homepage" />
+    <HomeWhyBanzab :data="home" />
     <HomeFranchising />
     <HomeStory />
     <HomeNews />
-    <HomePartners :data="homepage" />
-    <HomeCTA :data="homepage" />
+    <HomePartners :data="home" />
+    <HomeCTA :data="home" />
     </div>
 
     <!-- Footer -->
@@ -156,6 +157,20 @@ const { data: homepage } = await useSanityQuery(
     ctaButtonText
   }`,
 );
+
+// In Kurdish and Arabic the translated words are laid over the English record
+// from the content system, so every section below reads one object.
+const { locale, text, localizedHead } = useLocale();
+const L = text("home");
+const home = computed(() => {
+  if (!L.value.heroHeading) return homepage.value;
+  return {
+    ...homepage.value,
+    ...L.value,
+    stats: L.value.stats.map((stat, index) => ({ ...stat, _key: `stat-${index}` })),
+    pillars: L.value.pillars.map((pillar, index) => ({ ...pillar, _key: `pillar-${index}` })),
+  };
+});
 
 const videoRef = ref(null);
 const videoWidth = ref(92);
@@ -214,19 +229,12 @@ const pageTitle = "Banzab Co. | Food & Beverage Brands from Erbil";
 const pageDescription =
   "Banzab is the Erbil company behind Smoothie Season, Gravaa and Pyarra. We build food and beverage brands and stay involved in how their products are made, supplied and sold.";
 
-useHead({
-  title: pageTitle,
-  link: [{ rel: "canonical", href: "https://www.banzab.com/" }],
-  meta: [
-    { name: "description", content: pageDescription },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "Banzab Co." },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: pageDescription },
-    { property: "og:url", content: "https://www.banzab.com/" },
-    { property: "og:image", content: "https://www.banzab.com/og-banzab.png" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
+useHead(() => ({
+  ...localizedHead({
+    title: L.value.seoTitle ?? pageTitle,
+    description: L.value.seoDescription ?? pageDescription,
+    path: "/",
+  }),
   script: [
     {
       type: "application/ld+json",
@@ -262,12 +270,12 @@ useHead({
         "@type": "WebSite",
         name: "Banzab Co.",
         url: "https://www.banzab.com/",
-        inLanguage: "en",
+        inLanguage: locale.value.hreflang,
         publisher: { "@id": "https://www.banzab.com/#organization" },
       }),
     },
   ],
-});
+}));
 </script>
 
 <style scoped>

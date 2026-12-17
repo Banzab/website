@@ -11,24 +11,24 @@
 
     <PageSection
       :label="contactPage?.formEyebrow || 'Send a message'"
-      title="Write to us."
+      :title="L.formTitle ?? 'Write to us.'"
     >
       <template #aside>
         <dl class="mt-8 space-y-6 text-sm">
           <div>
-            <dt class="form-label">WhatsApp</dt>
+            <dt class="form-label">{{ L.whatsapp ?? "WhatsApp" }}</dt>
             <dd>
               <a
                 :href="`https://wa.me/${whatsappNumber}`"
                 target="_blank"
                 rel="noopener"
                 class="text-gray-900 font-light hover:text-gray-500 transition-colors"
-                >{{ displayPhone || "+964 750 400 5558" }}</a
+                ><span dir="ltr">{{ displayPhone || "+964 750 400 5558" }}</span></a
               >
             </dd>
           </div>
           <div>
-            <dt class="form-label">Email</dt>
+            <dt class="form-label">{{ L.email ?? "Email" }}</dt>
             <dd>
               <a
                 :href="`mailto:${displayEmail}`"
@@ -38,15 +38,15 @@
             </dd>
           </div>
           <div>
-            <dt class="form-label">Head office</dt>
+            <dt class="form-label">{{ L.office ?? "Head office" }}</dt>
             <dd class="text-gray-900 font-light leading-relaxed">
               {{ displayLocation }}
             </dd>
           </div>
           <div>
-            <dt class="form-label">Office hours</dt>
+            <dt class="form-label">{{ L.officeHours ?? "Office hours" }}</dt>
             <dd class="text-gray-900 font-light">
-              Sunday to Thursday, 9 am to 5 pm
+              {{ L.hours ?? "Sunday to Thursday, 9 am to 5 pm" }}
             </dd>
           </div>
         </dl>
@@ -58,20 +58,19 @@
           <label
             class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
           >
-            What is this about?
+            {{ L.about ?? "What is this about?" }}
           </label>
           <select
             v-model="form.type"
             required
             class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors bg-white appearance-none"
           >
-            <option value="">Select type...</option>
+            <option value="">{{ L.selectType ?? "Select type..." }}</option>
             <option
-              v-for="type in displayInquiryTypes"
+              v-for="(type, index) in displayInquiryTypes"
               :key="type"
-              :value="type"
-            >
-              {{ type }}
+              :value="type">
+              {{ L.types?.[index] ?? type }}
             </option>
           </select>
         </div>
@@ -82,7 +81,7 @@
             <label
               class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
             >
-              First Name
+              {{ L.firstName ?? "First Name" }}
             </label>
             <input
               v-model="form.firstName"
@@ -95,7 +94,7 @@
             <label
               class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
             >
-              Last Name
+              {{ L.lastName ?? "Last Name" }}
             </label>
             <input
               v-model="form.lastName"
@@ -112,11 +111,12 @@
             <label
               class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
             >
-              Email
+              {{ L.email ?? "Email" }}
             </label>
             <input
               v-model="form.email"
               type="email"
+              dir="ltr"
               required
               class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors"
             />
@@ -125,11 +125,12 @@
             <label
               class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
             >
-              Phone <span class="normal-case text-gray-300">(optional)</span>
+              {{ L.phone ?? "Phone" }} <span class="normal-case text-gray-300">{{ L.optional ?? "(optional)" }}</span>
             </label>
             <input
               v-model="form.phone"
               type="tel"
+              dir="ltr"
               class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors"
             />
           </div>
@@ -140,7 +141,7 @@
           <label
             class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
           >
-            Company <span class="normal-case text-gray-300">(optional)</span>
+              {{ L.company ?? "Company" }} <span class="normal-case text-gray-300">{{ L.optional ?? "(optional)" }}</span>
           </label>
           <input
             v-model="form.company"
@@ -154,13 +155,13 @@
           <label
             class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
           >
-            Subject
-          </label>
+              {{ L.subject ?? "Subject" }}
+            </label>
           <input
             v-model="form.subject"
             type="text"
             required
-            placeholder="A few words on the subject"
+            :placeholder="L.subjectPlaceholder ?? 'A few words on the subject'"
             class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors placeholder-gray-300"
           />
         </div>
@@ -170,13 +171,13 @@
           <label
             class="block text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium mb-2"
           >
-            Message
-          </label>
+              {{ L.message ?? "Message" }}
+            </label>
           <textarea
             v-model="form.message"
             rows="5"
             required
-            placeholder="Tell us more"
+            :placeholder="L.messagePlaceholder ?? 'Tell us more'"
             class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 font-light focus:ring-1 focus:ring-gray-900 focus:border-gray-900 transition-colors resize-y placeholder-gray-300"
           ></textarea>
         </div>
@@ -188,10 +189,10 @@
             :disabled="submitting"
             class="inline-flex items-center gap-3 bg-gray-900 text-white px-10 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {{ submitting ? "Sending…" : "Send message" }}
+            {{ submitting ? (L.sending ?? "Sending…") : (L.send ?? "Send message") }}
             <svg
               v-if="!submitting"
-              class="w-4 h-4"
+              class="w-4 h-4 rtl:rotate-180"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -221,7 +222,7 @@
       <div class="mt-6">
         <div v-if="failed" class="rounded-2xl bg-stone-50 p-6" role="alert">
           <p class="text-sm text-gray-900 font-light mb-4">
-            {{ failedText }}
+            {{ L.failed ?? failedText }}
           </p>
           <div class="flex flex-wrap gap-3">
             <a
@@ -230,13 +231,13 @@
               rel="noopener"
               class="inline-flex items-center h-10 bg-gray-900 text-white px-5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
             >
-              Send on WhatsApp
+              {{ L.sendWhatsapp ?? "Send on WhatsApp" }}
             </a>
             <a
               :href="mailLink"
               class="inline-flex items-center h-10 border border-gray-300 text-gray-900 px-5 text-sm font-medium hover:border-gray-900 transition-colors rounded-full"
             >
-              Send by email
+              {{ L.sendEmail ?? "Send by email" }}
             </a>
           </div>
         </div>
@@ -244,10 +245,10 @@
     </PageSection>
 
     <PageClosing
-      text="Looking for a café, a product or a franchise?"
+      :text="L.closingText ?? 'Looking for a café, a product or a franchise?'"
       :links="[
-        { label: 'Our brands', to: '/brands' },
-        { label: 'Franchising', to: '/franchising' },
+        { label: L.ourBrands ?? 'Our brands', to: '/brands' },
+        { label: L.franchising ?? 'Franchising', to: '/franchising' },
       ]"
     />
   </div>
@@ -255,9 +256,8 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
-import { pageHead } from "~/utils/seo";
 
-const { data: contactPage } = await useSanityQuery(
+const { data: englishPage } = await useSanityQuery(
   "contact-page",
   `*[_type == "contactPage"][0] {
     eyebrow,
@@ -271,6 +271,19 @@ const { data: contactPage } = await useSanityQuery(
     successMessage
   }`,
 );
+
+// In Kurdish and Arabic the translated words are laid over the English record
+// from the content system. The enquiry types stay in English underneath, so the
+// team always reads the same five types; only their labels are translated.
+const { text, localizedHead } = useLocale();
+const L = text("contact");
+const contactPage = computed(() => {
+  if (!L.value.heading) return englishPage.value;
+  // Only the page's own sentences are replaced. The email address and phone
+  // number stay as they are in the content system.
+  const { eyebrow, heading, subtitle, formEyebrow, location, successMessage } = L.value;
+  return { ...englishPage.value, eyebrow, heading, subtitle, formEyebrow, location, successMessage };
+});
 
 const displayEmail = computed(
   () => contactPage.value?.email || "contact@banzab.com",
@@ -299,10 +312,11 @@ const displayInquiryTypes = computed(() => {
     : fallbackInquiryTypes;
 });
 
-useHead(
-  pageHead({
-    title: "Contact | Banzab Co.",
+useHead(() =>
+  localizedHead({
+    title: L.value.seoTitle ?? "Contact | Banzab Co.",
     description:
+      L.value.seoDescription ??
       "Contact Banzab Co. in Erbil by WhatsApp, email or the form, for franchising, partnerships and supply, catering and events, and press.",
     path: "/contact",
   }),

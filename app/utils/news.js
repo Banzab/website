@@ -14,9 +14,15 @@ export const NEWS_CARD_FIELDS = `
   "links": content[_type == "block"].markDefs[_type == "link"].href
 `;
 
-export function formatNewsDate(dateString) {
+// `months` is the list of month names in the page's language (Kurdish or
+// Arabic); without it the date is written in English.
+export function formatNewsDate(dateString, months) {
   if (!dateString) return "";
-  return new Date(dateString).toLocaleDateString("en-US", {
+  const date = new Date(dateString);
+  if (months?.length === 12 && !Number.isNaN(date.getTime())) {
+    return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  }
+  return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",

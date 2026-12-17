@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/brands/${brand.slug.current}`" class="group block">
+  <NuxtLink :to="$lp(`/brands/${brand.slug.current}`)" class="group block">
     <div
       class="relative rounded-3xl overflow-hidden"
       :class="heightClass"

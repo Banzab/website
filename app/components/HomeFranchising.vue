@@ -6,29 +6,37 @@
           <p
             class="text-xs uppercase tracking-[0.15em] text-white/50 font-medium mb-6"
           >
-            Franchising
-          </p>
+          {{ F.eyebrow ?? "Franchising" }}
+        </p>
           <h2
             class="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight leading-tight mb-6"
           >
-            Smoothie Season is ready for new cities.
-          </h2>
+          {{ F.heading ?? "Smoothie Season is ready for new cities." }}
+        </h2>
           <p
             class="text-base md:text-lg text-white/70 font-light leading-relaxed max-w-xl mx-auto mb-10"
           >
-            We have an operating model we can teach. You bring local knowledge,
+            <template v-if="F.text">{{ F.text }}</template>
+          <template v-else>We have an operating model we can teach. You bring local knowledge,
             capital and a team that is present every day. We bring the brand,
             recipes, supply and training. Enquiries are welcome from Iraq and
-            abroad.
+            abroad.</template>
           </p>
           <NuxtLink
-            to="/franchising"
+            :to="$lp('/franchising')"
             class="inline-block bg-brand-amber text-gray-900 px-8 py-3.5 text-sm font-medium hover:brightness-95 transition rounded-full"
           >
-            See how it works
+            {{ F.cta ?? "See how it works" }}
           </NuxtLink>
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<script setup>
+// Kurdish and Arabic words for this section, when the page is in one of them.
+const { text } = useLocale();
+const home = text("home");
+const F = computed(() => home.value.franchise || {});
+</script>

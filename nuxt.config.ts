@@ -30,6 +30,24 @@ export default defineNuxtConfig({
       redirect: { to: "/brands/smoothie-season/gift-card/", statusCode: 302 },
     },
   },
+  // Every page also exists under /ku (Kurdish) and /ar (Arabic). The same page
+  // file serves all three; it reads its language from the address
+  // (see app/utils/locales.js).
+  hooks: {
+    "pages:extend"(pages) {
+      const prefixes = ["/ku", "/ar"];
+      const originals = [...pages];
+      for (const prefix of prefixes) {
+        for (const page of originals) {
+          pages.push({
+            ...page,
+            name: `${page.name}___${prefix.slice(1)}`,
+            path: page.path === "/" ? prefix : `${prefix}${page.path}`,
+          });
+        }
+      }
+    },
+  },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   css: ["~/assets/css/main.css"],

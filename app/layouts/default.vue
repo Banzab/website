@@ -3,8 +3,22 @@
     <!-- Navigation -->
     <AppHeader />
 
-    <!-- Main Content -->
-    <main class="flex-1" :class="{ 'pt-20': !isHomePage }">
+    <!-- Main Content. Pages that are not translated yet keep their English
+         text, left to right, under a short note in the visitor's language. -->
+    <main
+      class="flex-1"
+      :class="{ 'pt-20': !isHomePage, 'script-arabic': rtl && isTranslated }"
+      :dir="rtl && isTranslated ? 'rtl' : 'ltr'"
+      :lang="isTranslated ? locale.hreflang : 'en'"
+    >
+      <p
+        v-if="rtl && !isTranslated"
+        class="script-arabic max-w-6xl mx-auto px-6 md:px-8 pt-8 -mb-6 text-sm font-light text-gray-500"
+        dir="rtl"
+        :lang="locale.hreflang"
+      >
+        {{ chrome.englishOnly }}
+      </p>
       <slot />
     </main>
 
@@ -14,8 +28,18 @@
 </template>
 
 <script setup>
-const route = useRoute();
+const { locale, rtl, barePath, isTranslated: translatedPath, text } = useLocale();
 
-// Check if we're on the home page
-const isHomePage = computed(() => route.path === "/");
+// The error page says so itself: its address is unknown, but its text is translated.
+const forcedTranslated = inject("pageIsTranslated", false);
+const isTranslated = computed(() => translatedPath.value || forcedTranslated);
+const chrome = text("chrome");
+
+// The home page ends with its own footer.
+const isHomePage = computed(() => barePath.value === "/");
+
+// The page's language and reading direction, for browsers and search engines.
+useHead(() => ({
+  htmlAttrs: { lang: locale.value.hreflang, dir: locale.value.dir },
+}));
 </script>

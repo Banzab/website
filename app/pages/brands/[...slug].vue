@@ -22,7 +22,7 @@
         The page you're looking for doesn't exist or has been moved.
       </p>
       <NuxtLink
-        to="/brands"
+        :to="$lp('/brands')"
         class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
       >
         Browse Brands

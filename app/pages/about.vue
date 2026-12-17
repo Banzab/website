@@ -7,7 +7,7 @@
     />
 
     <!-- Where the name comes from -->
-    <PageSection label="The name" title="Where Banzab comes from.">
+    <PageSection :label="L.nameLabel ?? 'The name'" :title="L.nameTitle ?? 'Where Banzab comes from.'">
       <div class="space-y-6 max-w-2xl">
         <template v-if="page?.storyBody?.length">
           <p
@@ -31,7 +31,7 @@
     <!-- Founder -->
     <PageSection
       v-if="page?.founderQuote"
-      label="From the founder"
+      :label="L.founderLabel ?? 'From the founder'"
       :title="page?.founderName || 'Dzhwar Zirary'"
       :text="page?.founderTitle || 'Founder & CEO'"
     >
@@ -55,7 +55,7 @@
     <PageSection
       v-if="page?.values?.length"
       :label="page?.valuesEyebrow || 'Our approach'"
-      title="How we build."
+      :title="L.approachTitle ?? 'How we build.'"
     >
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
         <div v-for="value in page.values" :key="value._key">
@@ -73,7 +73,7 @@
     <PageSection
       v-if="page?.milestones?.length"
       :label="page?.timelineEyebrow || 'Our journey'"
-      title="The journey so far."
+      :title="L.journeyTitle ?? 'The journey so far.'"
     >
       <ol>
         <li
@@ -98,8 +98,8 @@
         'Bring Smoothie Season to your city, stock our products, or serve our coffee.'
       "
       :links="[
-        { label: 'Franchising', to: '/franchising' },
-        { label: 'Get in touch', to: '/contact' },
+        { label: L.franchising ?? 'Franchising', to: '/franchising' },
+        { label: L.getInTouch ?? 'Get in touch', to: '/contact' },
       ]"
     />
   </div>
@@ -108,9 +108,8 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { urlFor } from "~/utils/sanity";
-import { pageHead } from "~/utils/seo";
 
-const { data: page } = await useSanityQuery(
+const { data: englishPage } = await useSanityQuery(
   "about-page",
   `*[_type == "aboutPage"][0] {
     eyebrow,
@@ -128,6 +127,24 @@ const { data: page } = await useSanityQuery(
     ctaDescription
   }`,
 );
+
+// In Kurdish and Arabic the translated words are laid over the English record
+// from the content system, so the page reads one object.
+const { text, localizedHead } = useLocale();
+const L = text("about");
+const page = computed(() => {
+  if (!L.value.heading) return englishPage.value;
+  return {
+    ...englishPage.value,
+    ...L.value,
+    storyBody: L.value.story.map((paragraph, index) => ({
+      _key: `story-${index}`,
+      children: [{ text: paragraph }],
+    })),
+    values: L.value.values.map((value, index) => ({ ...value, _key: `value-${index}` })),
+    milestones: L.value.milestones.map((milestone, index) => ({ ...milestone, _key: `step-${index}` })),
+  };
+});
 
 // Turns one paragraph of the story into safe HTML, keeping bold and italic.
 function renderBlock(block) {
@@ -147,10 +164,11 @@ function renderBlock(block) {
     .join("");
 }
 
-useHead(
-  pageHead({
-    title: "Our Story | Banzab Co.",
+useHead(() =>
+  localizedHead({
+    title: L.value.seoTitle ?? "Our Story | Banzab Co.",
     description:
+      L.value.seoDescription ??
       "Banzab is named after a hill above the Great Zab river near Erbil. How the company began in 2018, opened its first café in 2019 and grew to three brands.",
     path: "/about",
   }),

@@ -12,7 +12,7 @@
             </div>
           </div>
           <div class="flex items-center space-x-4">
-            <NuxtLink :to="announcement.link" class="text-xs font-medium text-slate-900 hover:text-slate-700 transition-colors duration-200 uppercase tracking-wide">
+            <NuxtLink :to="$lp(announcement.link)" class="text-xs font-medium text-slate-900 hover:text-slate-700 transition-colors duration-200 uppercase tracking-wide">
               Learn More
             </NuxtLink>
             <button @click="dismissBanner" class="text-gray-500 hover:text-gray-700 transition-colors duration-200 p-1" aria-label="Dismiss announcement">

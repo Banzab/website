@@ -4,15 +4,18 @@ const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
 
-const fixedPages = ["/", "/brands", "/newsroom", "/about", "/contact", "/privacy", "/brands/smoothie-season/gift-card/"];
+const fixedPages = ["/privacy", "/brands/smoothie-season/gift-card/"];
 
-// The franchising page exists in three languages. Each version lists the others,
-// so search engines show the right one to each reader.
-const franchisePages = [
-  { hreflang: "en", path: "/franchising" },
-  { hreflang: "ckb", path: "/ku/franchising" },
-  { hreflang: "ar", path: "/ar/franchising" },
+// Pages published in English, Kurdish and Arabic. Each version lists the
+// others, so search engines show the right one to each reader.
+const translatedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
+const languages = [
+  { hreflang: "en", prefix: "" },
+  { hreflang: "ckb", prefix: "/ku" },
+  { hreflang: "ar", prefix: "/ar" },
 ];
+const inLanguage = (path: string, prefix: string) =>
+  prefix ? (path === "/" ? prefix : prefix + path) : path;
 
 export default defineEventHandler(async (event) => {
   type Range = { slug: string; products: string[] | null };
@@ -45,21 +48,22 @@ export default defineEventHandler(async (event) => {
   const entry = (path: string, lastmod?: string) =>
     `  <url><loc>${escape(SITE + path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ""}</url>`;
 
-  const alternates = [
-    ...franchisePages,
-    { hreflang: "x-default", path: "/franchising" },
-  ]
-    .map(
-      (page) =>
-        `<xhtml:link rel="alternate" hreflang="${page.hreflang}" href="${escape(SITE + page.path)}"/>`,
-    )
-    .join("");
+  const translatedEntries = translatedPages.flatMap((path) => {
+    const alternates = [...languages, { hreflang: "x-default", prefix: "" }]
+      .map(
+        (language) =>
+          `<xhtml:link rel="alternate" hreflang="${language.hreflang}" href="${escape(SITE + inLanguage(path, language.prefix))}"/>`,
+      )
+      .join("");
+    return languages.map(
+      (language) =>
+        `  <url><loc>${escape(SITE + inLanguage(path, language.prefix))}</loc>${alternates}</url>`,
+    );
+  });
 
   const lines = [
+    ...translatedEntries,
     ...fixedPages.map((path) => entry(path)),
-    ...franchisePages.map(
-      (page) => `  <url><loc>${escape(SITE + page.path)}</loc>${alternates}</url>`,
-    ),
     // Each brand, then its product ranges that have products, then the products.
     ...brands.flatMap((brand) => [
       entry(`/brands/${brand.slug}`),

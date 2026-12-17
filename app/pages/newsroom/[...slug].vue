@@ -3,7 +3,7 @@
     <!-- Back -->
     <div class="max-w-3xl mx-auto px-6 md:px-8 mb-8">
       <NuxtLink
-        to="/newsroom"
+        :to="$lp('/newsroom')"
         class="inline-flex items-center gap-2 text-sm text-gray-400 font-light hover:text-gray-900 transition-colors"
       >
         <svg
@@ -170,7 +170,7 @@
         The article you're looking for doesn't exist or has been moved.
       </p>
       <NuxtLink
-        to="/newsroom"
+        :to="$lp('/newsroom')"
         class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
       >
         Browse Newsroom

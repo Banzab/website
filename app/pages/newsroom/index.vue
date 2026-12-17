@@ -1,9 +1,9 @@
 <template>
   <div class="pt-14 md:pt-16">
     <PageHeader
-      eyebrow="News"
-      title="Newsroom"
-      intro="News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra."
+      :eyebrow="L.eyebrow ?? 'News'"
+      :title="L.title ?? 'Newsroom'"
+      :intro="L.intro ? `${L.intro} ${L.englishNote}` : 'News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra.'"
     />
 
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
@@ -12,7 +12,7 @@
         v-if="!allArticles.length"
         class="py-20 text-center text-gray-500 font-light"
       >
-        There are no posts to show right now. Please check back soon.
+        {{ L.empty ?? "There are no posts to show right now. Please check back soon." }}
       </p>
 
       <template v-else>
@@ -21,7 +21,7 @@
           v-if="categories.length > 1"
           class="mb-8 md:mb-10 flex flex-wrap gap-2"
           role="group"
-          aria-label="Filter posts by category"
+          :aria-label="L.filterLabel ?? 'Filter posts by category'"
         >
           <button
             v-for="option in ['All', ...categories]"
@@ -36,7 +36,7 @@
             :aria-pressed="activeCategory === option"
             @click="activeCategory = option"
           >
-            {{ option }}
+            {{ option === "All" ? (L.all ?? "All") : (L.categories?.[option] ?? option) }}
           </button>
         </div>
 
@@ -73,11 +73,12 @@
           <h2
             class="text-2xl md:text-3xl font-light text-gray-900 tracking-tight mb-2"
           >
-            Press and media
+            {{ L.pressHeading ?? "Press and media" }}
           </h2>
           <p class="text-sm md:text-base text-gray-500 font-light leading-relaxed max-w-lg">
-            For interviews, brand assets and press questions, write to us. We
-            usually reply within 2 to 3 hours, Sunday to Thursday.
+            <template v-if="L.pressText">{{ L.pressText }}</template>
+            <template v-else>For interviews, brand assets and press questions, write to us. We
+            usually reply within 2 to 3 hours, Sunday to Thursday.</template>
           </p>
         </div>
         <div class="flex flex-wrap gap-3 flex-shrink-0">
@@ -93,7 +94,7 @@
             rel="noopener"
             class="inline-block border border-gray-300 text-gray-900 px-6 py-3 text-sm font-medium hover:border-gray-900 transition-colors rounded-full"
           >
-            WhatsApp
+            {{ chrome.whatsapp ?? "WhatsApp" }}
           </a>
         </div>
       </div>
@@ -105,24 +106,21 @@
 import { useSanityQuery } from "~/composables/useSanity";
 import { NEWS_CARD_FIELDS } from "~/utils/news";
 
+const { text, localizedHead } = useLocale();
+const L = text("newsroom");
+const chrome = text("chrome");
+
 const pageTitle = "Newsroom | Banzab Co.";
 const pageDescription =
   "News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra. Openings, products, company updates and press contact.";
 
-useHead({
-  title: pageTitle,
-  link: [{ rel: "canonical", href: "https://www.banzab.com/newsroom" }],
-  meta: [
-    { name: "description", content: pageDescription },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "Banzab Co." },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: pageDescription },
-    { property: "og:url", content: "https://www.banzab.com/newsroom" },
-    { property: "og:image", content: "https://www.banzab.com/og-banzab.png" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
-});
+useHead(() =>
+  localizedHead({
+    title: L.value.seoTitle ?? pageTitle,
+    description: L.value.seoDescription ?? pageDescription,
+    path: "/newsroom",
+  }),
+);
 
 const { data: articles } = await useSanityQuery(
   "newsroom-list",

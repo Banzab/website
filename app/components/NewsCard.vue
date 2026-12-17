@@ -1,6 +1,6 @@
 <template>
   <NuxtLink
-    :to="`/newsroom/${article.slug?.current}`"
+    :to="$lp(`/newsroom/${article.slug?.current}`)"
     class="group flex h-full overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-400 hover:shadow-xl hover:shadow-gray-200/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
     :class="featured ? 'flex-col md:flex-row' : 'flex-col'"
   >
@@ -37,19 +37,19 @@
           class="font-light tracking-tight"
           :class="featured ? 'text-3xl md:text-5xl' : 'text-2xl md:text-3xl'"
         >
-          {{ article.category || "News" }}
+          {{ categoryLabel || (N.news ?? "News") }}
         </span>
       </div>
 
       <!-- Video badge -->
       <span
         v-if="cover.kind === 'video' && !pictureFailed"
-        class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-gray-900 shadow"
+        class="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-gray-900 shadow"
       >
         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M8 5.14v13.72L19 12 8 5.14z" />
         </svg>
-        Video
+        {{ N.video ?? "Video" }}
       </span>
     </div>
 
@@ -63,13 +63,13 @@
           v-if="article.category"
           class="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.1em] text-gray-600"
         >
-          {{ article.category }}
+          {{ categoryLabel }}
         </span>
         <time
           :datetime="article.date"
           class="text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400"
         >
-          {{ formatNewsDate(article.date) }}
+          {{ formatNewsDate(article.date, N.months) }}
         </time>
       </div>
 
@@ -92,9 +92,9 @@
         class="inline-flex items-center gap-2 pt-6 text-sm font-medium text-gray-900"
         :class="featured ? '' : 'mt-auto'"
       >
-        {{ cover.kind === "video" ? "Watch and read" : "Read article" }}
+        {{ cover.kind === "video" ? (N.watch ?? "Watch and read") : (N.read ?? "Read article") }}
         <svg
-          class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+          class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -123,6 +123,13 @@ const props = defineProps({
   featured: { type: Boolean, default: false },
   headingTag: { type: String, default: "h3" },
 });
+
+// Labels in the page's language. Post titles and summaries stay as written.
+const { text } = useLocale();
+const N = text("newsroom");
+const categoryLabel = computed(
+  () => N.value.categories?.[props.article.category] ?? props.article.category,
+);
 
 const pictureFailed = ref(false);
 const pictureElement = ref(null);

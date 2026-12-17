@@ -1,11 +1,11 @@
 <template>
-  <footer class="bg-slate-900 text-white">
+  <footer class="bg-slate-900 text-white" :class="{ 'script-arabic': rtl }" :dir="rtl ? 'rtl' : 'ltr'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12">
         <div class="col-span-1 md:col-span-2">
           <!-- Logo -->
           <div class="mb-6">
-            <NuxtLink to="/">
+            <NuxtLink :to="$lp('/')">
               <img
                 v-if="logoUrl"
                 :src="logoUrl"
@@ -20,7 +20,7 @@
           <p
             class="text-gray-300 mb-8 max-w-md font-light leading-relaxed text-sm"
           >
-            Building food and beverage brands from Erbil since 2018.
+            {{ F.tagline ?? "Building food and beverage brands from Erbil since 2018." }}
           </p>
 
           <!-- Brand Logos -->
@@ -28,7 +28,7 @@
             <NuxtLink
               v-for="brand in brands"
               :key="brand._id"
-              :to="`/brands/${brand.slug?.current}`"
+              :to="$lp(`/brands/${brand.slug?.current}`)"
               class="opacity-60 hover:opacity-100 transition-opacity"
             >
               <img
@@ -48,12 +48,12 @@
           <h4
             class="text-sm font-medium text-white mb-6 uppercase tracking-wider"
           >
-            Navigation
-          </h4>
+              {{ F.navigation ?? "Navigation" }}
+            </h4>
           <ul class="space-y-3">
             <li v-for="link in quickLinks" :key="link.name">
               <NuxtLink
-                :to="link.href"
+                :to="$lp(link.href)"
                 class="text-gray-400 hover:text-white transition-colors duration-200 text-sm font-light"
               >
                 {{ link.name }}
@@ -66,13 +66,13 @@
           <h4
             class="text-sm font-medium text-white mb-6 uppercase tracking-wider"
           >
-            Contact
-          </h4>
+              {{ F.contact ?? "Contact" }}
+            </h4>
           <div class="space-y-4">
             <div>
               <p class="text-gray-400 text-sm font-light leading-relaxed">
-                Spanish Village No. 272, Erbil,<br />
-                Kurdistan Region, Iraq
+                {{ F.address1 ?? "Spanish Village No. 272, Erbil," }}<br />
+                  {{ F.address2 ?? "Kurdistan Region, Iraq" }}
               </p>
             </div>
             <div>
@@ -82,7 +82,7 @@
                 rel="noopener"
                 class="text-gray-400 hover:text-white transition-colors duration-200 text-sm font-light"
               >
-                WhatsApp +964 750 400 5558
+                {{ C.whatsapp ?? "WhatsApp" }} <span dir="ltr">+964 750 400 5558</span>
               </a>
             </div>
             <div>
@@ -100,8 +100,8 @@
           <h4
             class="text-sm font-medium text-white mb-6 uppercase tracking-wider"
           >
-            Social Media
-          </h4>
+              {{ F.social ?? "Social Media" }}
+            </h4>
           <ul class="space-y-3">
             <li v-for="social in activeSocialLinks" :key="social.name">
               <a
@@ -123,14 +123,14 @@
           class="flex flex-col md:flex-row justify-between items-center gap-4"
         >
           <p class="text-gray-500 text-sm font-light">
-            &copy; {{ currentYear }} Banzab Co. All rights reserved.
+            &copy; {{ currentYear }} Banzab Co. {{ F.rights ?? "All rights reserved." }}
           </p>
           <div class="flex space-x-6">
             <NuxtLink
-              to="/privacy"
+              :to="$lp('/privacy')"
               class="text-gray-500 hover:text-gray-300 transition-colors duration-200 text-sm font-light"
             >
-              Privacy Policy
+              {{ F.privacy ?? "Privacy Policy" }}
             </NuxtLink>
           </div>
         </div>
@@ -144,6 +144,11 @@ import { useSanityQuery } from "~/composables/useSanity";
 import { urlFor } from "~/utils/sanity";
 
 const currentYear = new Date().getFullYear();
+
+// The language of the page, and the footer words in it.
+const { rtl, text } = useLocale();
+const C = text("chrome");
+const F = computed(() => C.value.footer || {});
 
 const { data: settings } = await useSanityQuery(
   "site-settings-footer",
@@ -176,11 +181,11 @@ const activeSocialLinks = computed(() => {
   return links;
 });
 
-const quickLinks = [
-  { name: "Brands", href: "/brands" },
-  { name: "Franchising", href: "/franchising" },
-  { name: "Newsroom", href: "/newsroom" },
-  { name: "Our Story", href: "/about" },
-  { name: "Contact", href: "/contact" },
-];
+const quickLinks = computed(() => [
+  { name: C.value.nav?.brands ?? "Brands", href: "/brands" },
+  { name: C.value.nav?.franchising ?? "Franchising", href: "/franchising" },
+  { name: C.value.nav?.newsroom ?? "Newsroom", href: "/newsroom" },
+  { name: C.value.nav?.story ?? "Our Story", href: "/about" },
+  { name: C.value.nav?.contact ?? "Contact", href: "/contact" },
+]);
 </script>

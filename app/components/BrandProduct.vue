@@ -5,7 +5,7 @@
       <div
         class="flex items-center gap-2 text-sm text-gray-400 font-light mb-6 flex-wrap"
       >
-        <NuxtLink to="/brands" class="hover:text-gray-900 transition-colors">
+        <NuxtLink :to="$lp('/brands')" class="hover:text-gray-900 transition-colors">
           Brands
         </NuxtLink>
         <svg
@@ -22,7 +22,7 @@
           />
         </svg>
         <NuxtLink
-          :to="`/brands/${brandSlug}`"
+          :to="$lp(`/brands/${brandSlug}`)"
           class="hover:text-gray-900 transition-colors"
         >
           {{ brandName }}
@@ -41,7 +41,7 @@
           />
         </svg>
         <NuxtLink
-          :to="`/brands/${brandSlug}/${categorySlug}`"
+          :to="$lp(`/brands/${brandSlug}/${categorySlug}`)"
           class="hover:text-gray-900 transition-colors"
         >
           {{ categoryName }}
@@ -290,7 +290,7 @@
         <NuxtLink
           v-for="p in otherProducts"
           :key="p._key"
-          :to="`/brands/${brandSlug}/${categorySlug}/${p.slug?.current}`"
+          :to="$lp(`/brands/${brandSlug}/${categorySlug}/${p.slug?.current}`)"
           class="group block"
         >
           <div class="rounded-2xl overflow-hidden">
@@ -342,7 +342,7 @@
         <NuxtLink
           v-for="article in product.relatedArticles"
           :key="article._id"
-          :to="`/newsroom/${article.slug.current}`"
+          :to="$lp(`/newsroom/${article.slug.current}`)"
           class="group block rounded-2xl border border-gray-100 p-6 md:p-8 hover:border-gray-300 transition-colors"
         >
           <div class="flex items-start justify-between gap-6">
@@ -404,7 +404,7 @@
         The product you're looking for doesn't exist or has been moved.
       </p>
       <NuxtLink
-        :to="`/brands/${brandSlug}/${categorySlug}`"
+        :to="$lp(`/brands/${brandSlug}/${categorySlug}`)"
         class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
       >
         Back to Category

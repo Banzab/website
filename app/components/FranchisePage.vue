@@ -1,38 +1,7 @@
 <template>
   <!-- One layout for the franchising page in every language. The words come
        from utils/franchising.js; `locale` picks the language. -->
-  <div
-    class="pt-14 md:pt-16"
-    :class="{ 'script-arabic': rtl }"
-    :dir="t.dir"
-    :lang="t.lang"
-  >
-    <!-- Language links -->
-    <nav
-      class="max-w-6xl mx-auto px-6 md:px-8 mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
-      aria-label="Language"
-    >
-      <template v-for="item in franchisePaths" :key="item.locale">
-        <span
-          v-if="item.locale === locale"
-          class="font-medium text-gray-900"
-          aria-current="page"
-          :lang="item.hreflang"
-        >
-          {{ item.label }}
-        </span>
-        <NuxtLink
-          v-else
-          :to="item.path"
-          :lang="item.hreflang"
-          :hreflang="item.hreflang"
-          class="font-light text-gray-500 hover:text-gray-900 transition-colors"
-        >
-          {{ item.label }}
-        </NuxtLink>
-      </template>
-    </nav>
-
+  <div class="pt-14 md:pt-16">
     <PageHeader :eyebrow="t.eyebrow" :title="t.title" :intro="t.intro">
       <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
         <a
@@ -215,7 +184,7 @@
           </button>
           <p class="text-xs text-gray-400 font-light">
             {{ t.enquiry.privacyBefore }}
-            <NuxtLink to="/privacy" class="underline hover:text-gray-900">{{ t.enquiry.privacyLink }}</NuxtLink>{{ t.enquiry.privacyAfter }}
+            <NuxtLink :to="$lp('/privacy')" class="underline hover:text-gray-900">{{ t.enquiry.privacyLink }}</NuxtLink>{{ t.enquiry.privacyAfter }}
           </p>
         </div>
       </form>
@@ -249,18 +218,15 @@
 </template>
 
 <script setup>
-import { pageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
-import { franchiseCopy, franchisePaths } from "~/utils/franchising";
+import { jsonLd, breadcrumbLd } from "~/utils/seo";
+import { franchiseCopy } from "~/utils/franchising";
 
-const props = defineProps({
-  // "en", "ar" or "ckb" (Sorani Kurdish)
-  locale: { type: String, default: "en" },
-});
-
-const t = franchiseCopy[props.locale] || franchiseCopy.en;
-const rtl = t.dir === "rtl";
+// The language comes from the page address (/franchising, /ku/…, /ar/…).
+const { locale, rtl: isRtl, lp, localizedHead } = useLocale();
+const t = franchiseCopy[locale.value.code] || franchiseCopy.en;
+const rtl = isRtl.value;
 const arrow = rtl ? "←" : "→";
-const path = franchisePaths.find((item) => item.locale === props.locale)?.path || "/franchising";
+const path = "/franchising";
 
 const textFields = [
   { key: "name", type: "text", required: true, autocomplete: "name" },
@@ -347,17 +313,11 @@ async function submit() {
 }
 
 useHead({
-  ...pageHead({
+  ...localizedHead({
     title: t.seo.title,
     description: t.seo.description,
     path,
-    ogLocale: t.ogLocale,
-    alternates: [
-      ...franchisePaths.map((item) => ({ hreflang: item.hreflang, path: item.path })),
-      { hreflang: "x-default", path: "/franchising" },
-    ],
   }),
-  htmlAttrs: { lang: t.lang },
   script: [
     jsonLd({
       "@type": "FAQPage",
@@ -370,7 +330,7 @@ useHead({
     }),
     breadcrumbLd([
       { name: "Banzab Co.", path: "/" },
-      { name: t.eyebrow, path },
+      { name: t.eyebrow, path: lp(path) },
     ]),
   ],
 });

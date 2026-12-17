@@ -5,7 +5,7 @@
       <div
         class="flex items-center gap-2 text-sm text-gray-400 font-light mb-6"
       >
-        <NuxtLink to="/brands" class="hover:text-gray-900 transition-colors">
+        <NuxtLink :to="$lp('/brands')" class="hover:text-gray-900 transition-colors">
           Brands
         </NuxtLink>
         <svg
@@ -22,7 +22,7 @@
           />
         </svg>
         <NuxtLink
-          :to="`/brands/${brandSlug}`"
+          :to="$lp(`/brands/${brandSlug}`)"
           class="hover:text-gray-900 transition-colors"
         >
           {{ brandName }}
@@ -65,7 +65,7 @@
         <NuxtLink
           v-for="product in category.products"
           :key="product._key"
-          :to="`/brands/${brandSlug}/${categorySlug}/${product.slug.current}`"
+          :to="$lp(`/brands/${brandSlug}/${categorySlug}/${product.slug.current}`)"
           class="group block"
         >
           <div class="rounded-2xl overflow-hidden">
@@ -143,7 +143,7 @@
         <NuxtLink
           v-for="cat in otherCategories"
           :key="cat._key"
-          :to="`/brands/${brandSlug}/${cat.slug.current}`"
+          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
           class="group block"
         >
           <div
@@ -154,7 +154,7 @@
                 {{ cat.name }}
               </h3>
               <svg
-                class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition-transform"
+                class="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform rtl:rotate-180"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -189,7 +189,7 @@
         The category you're looking for doesn't exist or has been moved.
       </p>
       <NuxtLink
-        :to="`/brands/${brandSlug}`"
+        :to="$lp(`/brands/${brandSlug}`)"
         class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
       >
         Back to Brand

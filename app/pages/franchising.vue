@@ -1,3 +1,3 @@
 <template>
-  <FranchisePage locale="en" />
+  <FranchisePage />
 </template>

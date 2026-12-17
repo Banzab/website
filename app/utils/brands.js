@@ -33,10 +33,11 @@ export const brandCopy = {
 };
 
 // Adds the presentation fields to brand records and puts them in display order.
-export function presentBrands(brands) {
+// `translated` holds the label and text per brand in the page's language, if it is not English.
+export function presentBrands(brands, translated) {
   return (brands || [])
     .map((brand, index) => {
-      const copy = brandCopy[brand.slug?.current] || {};
+      const copy = { ...brandCopy[brand.slug?.current], ...translated?.[brand.slug?.current] };
       return {
         ...brand,
         displayOrder: copy.order ?? 10 + index,

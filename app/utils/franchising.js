@@ -5,13 +5,6 @@
 // Rules that apply to every language: no partner, supplier or fee figures,
 // "12 cafés open or under construction", and contact by WhatsApp or email.
 
-// The address of the page in each language, for language links and search engines.
-export const franchisePaths = [
-  { locale: "en", hreflang: "en", path: "/franchising", label: "English" },
-  { locale: "ckb", hreflang: "ckb", path: "/ku/franchising", label: "کوردی" },
-  { locale: "ar", hreflang: "ar", path: "/ar/franchising", label: "العربية" },
-];
-
 export const franchiseCopy = {
   en: {
     lang: "en",

@@ -8,13 +8,13 @@
             <p
               class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-6"
             >
-              Newsroom
-            </p>
+            {{ N.eyebrow ?? "Newsroom" }}
+          </p>
             <h2
               class="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-gray-900 leading-tight"
             >
-              Latest from Banzab.
-            </h2>
+            {{ N.heading ?? "Latest from Banzab." }}
+          </h2>
           </div>
 
           <!-- Posts -->
@@ -38,12 +38,12 @@
           <!-- Link -->
           <div class="text-center mt-12">
             <NuxtLink
-              to="/newsroom"
+              :to="$lp('/newsroom')"
               class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
             >
-              <span>All news</span>
+              <span>{{ N.all ?? "All news" }}</span>
               <svg
-                class="w-4 h-4"
+                class="w-4 h-4 rtl:rotate-180"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -71,4 +71,9 @@ const { data: articles } = await useSanityQuery(
   "home-news",
   `*[_type == "newsroomArticle"] | order(date desc) [0...3] { ${NEWS_CARD_FIELDS} }`,
 );
+
+// Kurdish and Arabic words for this section, when the page is in one of them.
+const { text } = useLocale();
+const home = text("home");
+const N = computed(() => home.value.news || {});
 </script>

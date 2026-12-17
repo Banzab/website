@@ -11,7 +11,7 @@
         <NuxtLink
           v-for="link in links"
           :key="link.to"
-          :to="link.to"
+          :to="$lp(link.to)"
           class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
         >
           <span>{{ link.label }}</span>

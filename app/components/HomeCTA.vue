@@ -27,7 +27,7 @@
                 rel="noopener"
                 class="inline-block bg-gray-900 text-white px-8 py-3.5 text-sm font-medium hover:bg-gray-800 transition-colors rounded-full"
               >
-                WhatsApp +964 750 400 5558
+                {{ chrome.whatsapp ?? "WhatsApp" }} <span dir="ltr">+964 750 400 5558</span>
               </a>
               <a
                 href="mailto:contact@banzab.com"
@@ -45,13 +45,13 @@
             <NuxtLink
               v-for="route in routes"
               :key="route.title"
-              :to="route.to"
+              :to="$lp(route.to)"
               class="group py-8 md:py-10 md:px-8 first:md:pl-0 last:md:pr-0 border-b md:border-b-0 md:border-r last:md:border-r-0 border-gray-200"
             >
               <h3
                 class="text-xl font-light text-gray-900 tracking-tight mb-2 group-hover:text-gray-500 transition-colors"
               >
-                {{ route.title }} →
+                {{ route.title }} {{ rtl ? '←' : '→' }}
               </h3>
               <p class="text-sm text-gray-500 font-light leading-relaxed">
                 {{ route.text }}
@@ -69,7 +69,7 @@ defineProps({
   data: { type: Object, default: null },
 });
 
-const routes = [
+const englishRoutes = [
   {
     title: "Franchising",
     text: "Bring Smoothie Season to your city.",
@@ -86,4 +86,12 @@ const routes = [
     to: "/contact?type=press",
   },
 ];
+
+// Kurdish and Arabic words for the three routes, when the page is in one of them.
+const { rtl, text } = useLocale();
+const chrome = text("chrome");
+const home = text("home");
+const routes = computed(() =>
+  englishRoutes.map((route, index) => ({ ...route, ...(home.value.cta?.routes?.[index] || {}) })),
+);
 </script>

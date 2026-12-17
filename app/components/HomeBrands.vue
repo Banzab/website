@@ -37,12 +37,12 @@
           <!-- View All -->
           <div class="text-center mt-12">
             <NuxtLink
-              to="/brands"
+              :to="$lp('/brands')"
               class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
             >
-              <span>View all brands</span>
+              <span>{{ L.viewAllBrands ?? "View all brands" }}</span>
               <svg
-                class="w-4 h-4"
+                class="w-4 h-4 rtl:rotate-180"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -85,5 +85,8 @@ const { data: companies } = await useSanityQuery(
   }`,
 );
 
-const brandCards = computed(() => presentBrands(companies.value));
+const { text } = useLocale();
+const L = text("home");
+const cardText = text("brands");
+const brandCards = computed(() => presentBrands(companies.value, cardText.value.cards));
 </script>

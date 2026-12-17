@@ -1,7 +1,7 @@
 <template>
   <div class="pt-14 md:pt-16">
-    <PageHeader eyebrow="Our brands">
-      <template #title>Three brands.<br />One standard.</template>
+    <PageHeader :eyebrow="L.eyebrow ?? 'Our brands'">
+      <template #title>{{ L.title1 ?? "Three brands." }}<br />{{ L.title2 ?? "One standard." }}</template>
     </PageHeader>
 
     <!-- Brands -->
@@ -20,19 +20,17 @@
 
       <!-- Shown only if the brand list cannot be loaded -->
       <p v-else class="py-20 text-center text-gray-500 font-light">
-        Our brand pages are not available right now. Please try again in a
-        moment, or
-        <NuxtLink to="/contact" class="underline text-gray-900"
-          >get in touch</NuxtLink
-        >.
+        {{ L.unavailable ?? "Our brand pages are not available right now. Please try again in a moment, or" }}
+        <NuxtLink :to="$lp('/contact')" class="underline text-gray-900"
+          >{{ L.unavailableLink ?? "get in touch" }}</NuxtLink>.
       </p>
     </div>
 
     <PageClosing
-      text="Want to stock our products, serve our coffee, or bring Smoothie Season to your city?"
+      :text="L.closingText ?? 'Want to stock our products, serve our coffee, or bring Smoothie Season to your city?'"
       :links="[
-        { label: 'Franchising', to: '/franchising' },
-        { label: 'Get in touch', to: '/contact' },
+        { label: L.franchising ?? 'Franchising', to: '/franchising' },
+        { label: L.getInTouch ?? 'Get in touch', to: '/contact' },
       ]"
     />
   </div>
@@ -41,6 +39,9 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { presentBrands } from "~/utils/brands";
+
+const { text, localizedHead } = useLocale();
+const L = text("brands");
 
 const pageTitle = "Our Brands: Smoothie Season, Gravaa and Pyarra | Banzab Co.";
 const pageDescription =
@@ -62,21 +63,14 @@ const { data: companies } = await useSanityQuery(
   }`,
 );
 
-const brandCards = computed(() => presentBrands(companies.value));
+const brandCards = computed(() => presentBrands(companies.value, L.value.cards));
 
-useHead({
-  title: pageTitle,
-  link: [{ rel: "canonical", href: "https://www.banzab.com/brands" }],
-  meta: [
-    { name: "description", content: pageDescription },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "Banzab Co." },
-    { property: "og:title", content: pageTitle },
-    { property: "og:description", content: pageDescription },
-    { property: "og:url", content: "https://www.banzab.com/brands" },
-    { property: "og:image", content: "https://www.banzab.com/og-banzab.png" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
+useHead(() => ({
+  ...localizedHead({
+    title: L.value.seoTitle ?? pageTitle,
+    description: L.value.seoDescription ?? pageDescription,
+    path: "/brands",
+  }),
   script: [
     {
       type: "application/ld+json",
@@ -95,5 +89,5 @@ useHead({
       ),
     },
   ],
-});
+}));
 </script>
