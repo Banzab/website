@@ -136,7 +136,7 @@
     <!-- Related Articles -->
     <div
       v-if="relatedArticles && relatedArticles.length > 0"
-      class="max-w-3xl mx-auto px-6 md:px-8 mb-16 md:mb-20"
+      class="max-w-4xl mx-auto px-6 md:px-8 mb-16 md:mb-20"
     >
       <div class="border-t border-gray-200 pt-12 md:pt-14">
         <p
@@ -144,40 +144,15 @@
         >
           More from the newsroom
         </p>
-        <div>
-          <article
+        <div
+          class="grid grid-cols-1 gap-8"
+          :class="relatedArticles.length > 1 ? 'md:grid-cols-2' : 'max-w-xl mx-auto'"
+        >
+          <NewsCard
             v-for="related in relatedArticles"
             :key="related._id"
-            class="group cursor-pointer border-b border-gray-200 py-8 md:py-10"
-            @click="navigateTo(`/newsroom/${related.slug.current}`)"
-          >
-            <div class="flex items-center gap-3 mb-3">
-              <time
-                :datetime="related.date"
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium"
-              >
-                {{ formatDate(related.date) }}
-              </time>
-              <span
-                v-if="related.category"
-                class="w-1 h-1 rounded-full bg-gray-300"
-              ></span>
-              <span
-                v-if="related.category"
-                class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium"
-              >
-                {{ related.category }}
-              </span>
-            </div>
-            <h3
-              class="text-xl md:text-2xl font-light text-gray-900 tracking-tight leading-snug mb-2 group-hover:text-gray-500 transition-colors"
-            >
-              {{ related.title }}
-            </h3>
-            <p class="text-sm text-gray-500 font-light leading-relaxed">
-              {{ related.description }}
-            </p>
-          </article>
+            :article="related"
+          />
         </div>
       </div>
     </div>
@@ -206,6 +181,7 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
+import { NEWS_CARD_FIELDS, youtubeIdFromUrl } from "~/utils/news";
 import { urlFor } from "~/utils/sanity";
 
 const route = useRoute();
@@ -230,14 +206,7 @@ const { data: article } = await useSanityQuery(
 
 const { data: relatedArticles } = await useSanityQuery(
   `newsroom-related-${slug}`,
-  `*[_type == "newsroomArticle" && slug.current != $slug] | order(date desc) [0...2] {
-    _id,
-    title,
-    slug,
-    description,
-    date,
-    category
-  }`,
+  `*[_type == "newsroomArticle" && slug.current != $slug] | order(date desc) [0...2] { ${NEWS_CARD_FIELDS} }`,
   { slug },
 );
 
@@ -344,11 +313,7 @@ function youtubeId(block) {
       def._type === "link" &&
       spans.every((child) => child.marks && child.marks.includes(def._key)),
   );
-  if (!link || typeof link.href !== "string") return null;
-  const match = link.href.match(
-    /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
-  );
-  return match ? match[1] : null;
+  return link ? youtubeIdFromUrl(link.href) : null;
 }
 
 function renderBlock(block) {

@@ -7,39 +7,18 @@ export const brandCopy = {
     name: "Smoothie Season",
     label: "Smoothies, coffee & shakes",
     text: "A café brand founded on smoothies, with coffee, matcha and protein shakes beside them. Every drink is made when you order it.",
-    detail:
-      "A café brand founded on smoothies, with coffee, matcha and protein shakes beside them. It started as one kiosk at 32 Park in 2019 and now has twelve cafés open or under construction.",
-    facts: [
-      { label: "Since", value: "2019" },
-      { label: "Cafés", value: "12, open or being built" },
-      { label: "Home city", value: "Erbil" },
-    ],
   },
   gravaa: {
     order: 2,
     name: "Gravaa",
     label: "Coffee & matcha",
     text: "Our coffee and matcha brand. Signature Crema is roasted in Italy and served in every Smoothie Season café.",
-    detail:
-      "Our coffee and matcha brand. Signature Crema is a medium-roast espresso blend, roasted in Italy, with cocoa and hazelnut notes. The matcha comes from Japan.",
-    facts: [
-      { label: "Since", value: "2026" },
-      { label: "Served at", value: "Every Smoothie Season café" },
-      { label: "Packs", value: "250 g · 1 kg" },
-    ],
   },
   pyarra: {
     order: 3,
     name: "Pyarra",
     label: "Packaged snacks",
     text: "Snacks for the café, the gym and the way to work: ten bars, two granolas and four 60 ml shots.",
-    detail:
-      "Snacks for the café, the gym and the way to work. Sixteen products: ten bars, two granolas and four 60 ml shots.",
-    facts: [
-      { label: "Since", value: "2025" },
-      { label: "Range", value: "Bars, granolas, shots" },
-      { label: "Found in", value: "Cafés, gyms & markets" },
-    ],
   },
 };
 
@@ -54,8 +33,6 @@ export function presentBrands(brands) {
         displayName: copy.name || brand.name,
         displayLabel: copy.label || brand.category,
         displayText: copy.text || brand.tagline,
-        displayDetail: copy.detail || copy.text || brand.tagline,
-        displayFacts: copy.facts || [],
       };
     })
     .sort((a, b) => a.displayOrder - b.displayOrder);

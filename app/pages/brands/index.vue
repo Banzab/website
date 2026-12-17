@@ -1,37 +1,32 @@
 <template>
   <div class="pt-14 md:pt-16">
     <!-- Header -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
+    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-10 md:mb-14">
       <h1>
         <span
           class="block text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
         >
-          Banzab Co. brands · Smoothie Season, Gravaa and Pyarra
+          Our brands
         </span>
         <span
-          class="block text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05] mb-6"
+          class="block text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05]"
         >
           Three brands.<br />One standard.
         </span>
       </h1>
-      <p
-        class="text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-xl"
-      >
-        The café where you get your smoothie, the beans in its espresso machine
-        and the snacks on its shelf all come from one company.
-      </p>
     </div>
 
     <!-- Brands -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
-      <div v-if="brandCards.length" class="space-y-8">
+    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
+      <div v-if="brandCards.length" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
         <BrandCard
           v-for="(brand, index) in brandCards"
           :key="brand._id"
           :brand="brand"
-          :number="String(index + 1).padStart(2, '0')"
+          :size="index === 0 ? 'feature' : 'half'"
+          :class="index === 0 ? 'md:col-span-2' : ''"
           heading-tag="h2"
-          detailed
+          show-logo
         />
       </div>
 
@@ -45,34 +40,35 @@
       </p>
     </div>
 
-    <!-- Work with us -->
-    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
-      <div class="bg-gray-950 rounded-3xl p-10 md:p-14 lg:p-20 text-center">
-        <h2
-          class="text-3xl md:text-4xl font-light text-white tracking-tight mb-5 leading-tight"
-        >
-          Work with our brands.
-        </h2>
-        <p
-          class="text-base text-gray-400 font-light leading-relaxed max-w-lg mx-auto mb-8"
-        >
+    <!-- One quiet line for people who want to work with a brand -->
+    <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-24">
+      <div
+        class="border-t border-gray-200 pt-8 md:pt-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+      >
+        <p class="text-base md:text-lg text-gray-500 font-light max-w-xl">
           Want to stock our products, serve our coffee, or bring Smoothie Season
-          to your city? We would like to hear from you.
+          to your city?
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <NuxtLink
-            to="/contact?type=franchising"
-            class="inline-block bg-white text-gray-900 px-8 py-3.5 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+        <NuxtLink
+          to="/contact"
+          class="inline-flex items-center gap-3 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors flex-shrink-0"
+        >
+          <span>Get in touch</span>
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            Franchising
-          </NuxtLink>
-          <NuxtLink
-            to="/contact?type=partnerships"
-            class="inline-block text-white border border-white/30 px-8 py-3.5 rounded-full text-sm font-medium hover:bg-white/10 hover:border-white/50 transition-all"
-          >
-            Partnerships &amp; supply
-          </NuxtLink>
-        </div>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M17 8l4 4m0 0l-4 4m4-4H3"
+            />
+          </svg>
+        </NuxtLink>
       </div>
     </div>
   </div>
@@ -95,6 +91,7 @@ const { data: companies } = await useSanityQuery(
     tagline,
     category,
     founded,
+    logo,
     cardImage,
     cardColor,
     cardOverlayIntensity
