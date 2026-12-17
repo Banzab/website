@@ -13,6 +13,13 @@ export default defineNuxtConfig({
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
     },
   },
+  // Smoothie Season gift card page (static file in public/brands/smoothie-season/gift-card/).
+  // The printed gift card QR codes open /gift-card, so send them to the page.
+  routeRules: {
+    "/gift-card": {
+      redirect: { to: "/brands/smoothie-season/gift-card/", statusCode: 302 },
+    },
+  },
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   css: ["~/assets/css/main.css"],
