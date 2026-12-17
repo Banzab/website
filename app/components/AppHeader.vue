@@ -5,16 +5,18 @@
       isHomePage ? 'bg-transparent' : 'bg-white border-b border-gray-100',
     ]"
   >
-    <div class="w-[92%] max-w-[1280px] mx-auto">
-      <div class="flex justify-between items-center h-16">
+    <div :class="containerClass">
+      <div
+        class="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center h-16 md:h-[72px]"
+      >
         <!-- Logo -->
-        <div class="flex-shrink-0">
-          <NuxtLink to="/" class="block">
+        <div class="justify-self-start">
+          <NuxtLink to="/" class="block" aria-label="Banzab home">
             <img
               v-if="logoUrl"
               :src="logoUrl"
               alt="Banzab"
-              class="h-7 w-auto"
+              class="h-7 md:h-8 w-auto"
             />
             <span
               v-else
@@ -25,36 +27,34 @@
           </NuxtLink>
         </div>
 
-        <!-- Desktop Navigation - Centered -->
-        <div
-          class="hidden md:flex items-center space-x-8 absolute left-1/2 transform -translate-x-1/2"
-        >
+        <!-- Desktop navigation, in the middle column so it is centred without overlapping -->
+        <div class="hidden md:flex items-center gap-8 lg:gap-10">
           <NuxtLink
             v-for="item in navigation"
             :key="item.name"
             :to="item.href"
-            class="text-sm font-medium tracking-tight transition-opacity duration-200 uppercase hover:opacity-70 text-gray-900"
-            active-class="opacity-100"
+            class="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors duration-200"
+            active-class="!text-gray-900"
           >
             {{ item.name }}
           </NuxtLink>
         </div>
 
         <!-- Get in touch Button - Desktop -->
-        <div class="hidden md:block">
+        <div class="hidden md:block justify-self-end">
           <NuxtLink
             to="/contact"
-            class="inline-block bg-brand-amber text-gray-900 px-5 py-2 text-sm font-medium hover:brightness-95 transition rounded-full"
+            class="inline-flex items-center h-10 bg-brand-amber text-gray-900 px-5 text-sm font-medium hover:brightness-95 transition rounded-full"
           >
             Get in touch
           </NuxtLink>
         </div>
 
         <!-- Phone menu button -->
-        <div class="md:hidden">
+        <div class="md:hidden justify-self-end">
           <button
             type="button"
-            class="focus:outline-none p-2 -mr-2 text-gray-900"
+            class="focus:outline-none w-11 h-11 -mr-2.5 flex items-center justify-center text-gray-900"
             aria-label="Open menu"
             aria-controls="phone-menu"
             :aria-expanded="mobileMenuOpen"
@@ -83,7 +83,7 @@
           @keydown.esc="mobileMenuOpen = false"
         >
           <!-- Same top row as the page header: logo left, close right -->
-          <div class="w-[92%] max-w-[1280px] mx-auto flex-shrink-0">
+          <div :class="[containerClass, 'flex-shrink-0']">
             <div
               class="flex justify-between items-center h-16 border-b border-gray-100"
             >
@@ -104,7 +104,7 @@
               <button
                 ref="closeButton"
                 type="button"
-                class="focus:outline-none p-2 -mr-2 text-gray-900"
+                class="focus:outline-none w-11 h-11 -mr-2.5 flex items-center justify-center text-gray-900"
                 aria-label="Close menu"
                 @click="mobileMenuOpen = false"
               >
@@ -121,7 +121,7 @@
           </div>
 
           <!-- Pages -->
-          <div class="w-[92%] max-w-[1280px] mx-auto flex-1 pt-4">
+          <div :class="[containerClass, 'flex-1 pt-4']">
             <NuxtLink
               v-for="item in menuLinks"
               :key="item.name"
@@ -149,7 +149,7 @@
           </div>
 
           <!-- Contact -->
-          <div class="w-[92%] max-w-[1280px] mx-auto flex-shrink-0 pt-10 pb-8">
+          <div :class="[containerClass, 'flex-shrink-0 pt-10 pb-8']">
             <NuxtLink
               to="/contact"
               class="block text-center bg-brand-amber text-gray-900 px-6 py-4 text-sm font-medium hover:brightness-95 transition rounded-full"
@@ -202,6 +202,14 @@ const menuLinks = [{ name: "Home", href: "/" }, ...navigation];
 const isHomePage = computed(() => route.path === "/");
 const closeButton = ref(null);
 
+// The header lines up with what is under it: the hero film on the home page
+// (92% of the screen, at most 1280px), the page content everywhere else.
+const containerClass = computed(() =>
+  isHomePage.value
+    ? "w-[92%] max-w-[1280px] mx-auto"
+    : "max-w-6xl mx-auto px-6 md:px-8",
+);
+
 // While the menu is open the page behind it must not scroll.
 watch(mobileMenuOpen, async (open) => {
   if (!import.meta.client) return;
@@ -228,7 +236,7 @@ const logoUrl = computed(() => {
   if (!settings.value) return null;
   const logo = settings.value.logoDark;
   if (!logo?.asset) return null;
-  return urlFor(logo).height(56).auto("format").url();
+  return urlFor(logo).height(64).auto("format").url();
 });
 
 watch(
