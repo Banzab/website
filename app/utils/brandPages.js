@@ -28,16 +28,6 @@ export const brandPages = {
         "We don't deliver. We would rather you came out, met someone and had your drink the minute it was made.",
       ],
     },
-    clips: {
-      label: "At the counter",
-      heading: "Made when you order it.",
-      text: "Filmed in our cafés in Erbil.",
-      items: [
-        { file: "latte-art", label: "A barista pouring latte art" },
-        { file: "over-ice", label: "Coffee poured over ice in a Smoothie Season cup" },
-        { file: "iced-latte", label: "A barista building an iced latte at the counter" },
-      ],
-    },
     gallery: [
       { photo: "smoothie-in-hand", alt: "A smoothie in a Smoothie Season cup, held in two hands" },
       { photo: "iced-drinks", alt: "Four iced drinks in a row" },
