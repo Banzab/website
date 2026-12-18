@@ -157,6 +157,29 @@
       </div>
     </div>
 
+    <!-- One wide photo beside one plain statement -->
+    <div v-if="page.statement" class="max-w-6xl mx-auto px-6 md:px-8">
+      <div class="border-t border-gray-200 py-14 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center">
+        <img
+          v-bind="photo(page.statement.photo, 'wide')"
+          sizes="(min-width: 1152px) 516px, (min-width: 768px) 46vw, 100vw"
+          width="2000"
+          height="1333"
+          loading="lazy"
+          :alt="page.statement.alt"
+          class="w-full aspect-[3/2] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
+        />
+        <div>
+          <h2 class="text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 tracking-tight leading-tight mb-5">
+            {{ page.statement.heading }}
+          </h2>
+          <p class="text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-md">
+            {{ page.statement.text }}
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- Cafés, each opening in Google Maps -->
     <PageSection
       v-if="page.cafes"
@@ -196,16 +219,98 @@
       </div>
     </PageSection>
 
-    <!-- Product ranges from the content system, when the page has no photo cards for them -->
-    <PageSection
+    <!-- The menu, range by range: a drink on the range's own colour, or a wide photo.
+         It runs the full width of the page so the cards have room. -->
+    <section
       v-if="!page.ranges && company.productCategories && company.productCategories.length"
-      :label="page.menu?.label || 'Products'"
-      :title="page.menu?.heading || company.productSectionTitle || 'Our products'"
-      :text="page.menu?.text || ''"
+      id="menu"
+      class="max-w-6xl mx-auto px-6 md:px-8 scroll-mt-24"
     >
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden">
+      <div class="border-t border-gray-200 py-14 md:py-20">
+      <div class="mb-8 md:mb-12 lg:flex lg:items-end lg:justify-between lg:gap-12">
+        <div>
+          <p class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-4">
+            {{ page.menu?.label || "Products" }}
+          </p>
+          <h2 class="text-3xl md:text-4xl font-light tracking-tight text-gray-900 leading-tight">
+            {{ page.menu?.heading || company.productSectionTitle || "Our products" }}
+          </h2>
+        </div>
+        <p v-if="page.menu?.text" class="mt-4 lg:mt-0 text-base text-gray-500 font-light leading-relaxed max-w-md">
+          {{ page.menu.text }}
+        </p>
+      </div>
+
+      <div v-if="menuCutouts.length" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         <NuxtLink
-          v-for="cat in company.productCategories"
+          v-for="cat in menuCutouts"
+          :key="cat._key"
+          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
+          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg"
+          :style="{ background: cat.card.tint }"
+        >
+          <div class="px-6 pt-7 md:pt-9">
+            <img
+              :src="`/photos/brands/${brandSlug}/menu-${cat.slug.current}.webp`"
+              width="640"
+              height="1000"
+              loading="lazy"
+              :alt="cat.card.alt"
+              class="mx-auto h-44 sm:h-56 lg:h-64 w-auto object-contain transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.03]"
+            />
+          </div>
+          <div class="flex flex-col flex-1 p-4 md:p-6">
+            <div class="flex items-center justify-between gap-3 mb-1.5">
+              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.name }}</h3>
+              <span
+                class="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 rounded-full bg-gray-900 text-white flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
+                aria-hidden="true"
+              >→</span>
+            </div>
+            <p class="text-[13px] md:text-sm text-gray-700 font-light leading-relaxed">{{ cat.card.line }}</p>
+          </div>
+        </NuxtLink>
+      </div>
+
+      <div v-if="menuPhotos.length" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mt-3 md:mt-4">
+        <NuxtLink
+          v-for="cat in menuPhotos"
+          :key="cat._key"
+          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
+          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden bg-stone-100 transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg"
+        >
+          <div class="overflow-hidden">
+            <img
+              v-bind="photo(cat.card.photo, 'wide')"
+              sizes="(min-width: 1152px) 536px, (min-width: 768px) 46vw, 100vw"
+              width="2000"
+              height="1333"
+              loading="lazy"
+              :alt="cat.card.alt"
+              class="w-full aspect-[3/2] object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </div>
+          <div class="p-4 md:p-6">
+            <div class="flex items-center justify-between gap-3 mb-1.5">
+              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.name }}</h3>
+              <span
+                class="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 rounded-full bg-gray-900 text-white flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
+                aria-hidden="true"
+              >→</span>
+            </div>
+            <p class="text-[13px] md:text-sm text-gray-700 font-light leading-relaxed">{{ cat.card.line }}</p>
+          </div>
+        </NuxtLink>
+      </div>
+
+      <!-- Ranges with no picture yet keep a plain card -->
+      <div
+        v-if="menuPlain.length"
+        class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden"
+        :class="menuCutouts.length || menuPhotos.length ? 'mt-3 md:mt-4' : ''"
+      >
+        <NuxtLink
+          v-for="cat in menuPlain"
           :key="cat._key"
           :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
           class="group bg-white p-6 md:p-8 hover:bg-stone-50 transition-colors"
@@ -214,12 +319,11 @@
             <h3 class="text-xl font-light text-gray-900 tracking-tight">{{ cat.name }}</h3>
             <span class="text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180" aria-hidden="true">→</span>
           </div>
-          <p class="text-sm text-gray-500 font-light leading-relaxed">
-            {{ page.menu?.lines?.[cat.slug.current] || cat.description }}
-          </p>
+          <p v-if="cat.description" class="text-sm text-gray-500 font-light leading-relaxed">{{ cat.description }}</p>
         </NuxtLink>
       </div>
-    </PageSection>
+      </div>
+    </section>
 
     <!-- Franchising: Smoothie Season is the brand we franchise -->
     <div
@@ -331,6 +435,17 @@ const about = computed(() => {
 });
 
 const photo = (name, shape) => brandPhoto(props.brandSlug, name, shape);
+
+// The menu ranges, each with the picture and line this page gives it.
+const menuRanges = computed(() =>
+  (company.value?.productCategories || []).map((cat) => ({
+    ...cat,
+    card: page.value.menu?.ranges?.[cat.slug?.current] || null,
+  })),
+);
+const menuCutouts = computed(() => menuRanges.value.filter((cat) => cat.card?.cutout));
+const menuPhotos = computed(() => menuRanges.value.filter((cat) => cat.card?.photo));
+const menuPlain = computed(() => menuRanges.value.filter((cat) => !cat.card));
 
 // The clips are silent and short. Each one loads and plays only while it is on
 // screen, and none starts by itself for a visitor who has asked for reduced motion.

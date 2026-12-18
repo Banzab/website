@@ -18,15 +18,14 @@ export const brandPages = {
       { label: "On the menu", value: "Smoothies, coffee, matcha, shakes" },
     ],
     hero: {
-      photo: "storefront",
-      alt: "A Smoothie Season café in Erbil at night, its sign lit above the counter",
+      photo: "friends-at-table",
+      alt: "Four friends with their drinks at a table outside a Smoothie Season café",
     },
     about: {
       heading: "It started with one kiosk.",
       paragraphs: [
         "Smoothie Season opened in May 2019 as a kiosk at 32 Park in Erbil, with smoothies at the centre of the menu. The kiosk is still there, remodelled.",
         "The menu has grown since then: coffee from Gravaa, our own coffee brand, then matcha, frappés, iced drinks and a pastry case. The order of things has not changed. Smoothies come first, and nothing is made before you ask for it.",
-        "We don't deliver. We would rather you came out, met someone and had your drink the minute it was made.",
       ],
     },
     gallery: [
@@ -37,6 +36,13 @@ export const brandPages = {
       { photo: "cafe-interior", alt: "Tables and stairs inside a Smoothie Season café" },
       { photo: "friends", alt: "Two friends with smoothies in a park" },
     ],
+    // A wide photo beside one plain statement, lower down the page.
+    statement: {
+      photo: "drinks-on-table",
+      alt: "Friends reaching for their drinks across a café table",
+      heading: "We don't deliver.",
+      text: "We would rather you came out, met someone and had your drink the minute it was made.",
+    },
     cafes: {
       label: "Cafés",
       heading: "Seven cafés in Erbil.",
@@ -57,15 +63,45 @@ export const brandPages = {
     menu: {
       label: "Menu",
       heading: "What we serve.",
-      text: "Smoothies first, then everything that goes with them.",
-      // One line per range, by its address. A range without a line keeps its own.
-      lines: {
-        smoothies: "Fruit blended when you order. Where we started, and still what most people come for.",
-        "protein-shakes": "Blended with protein, for before or after training.",
-        frappes: "Cold, blended and rich.",
-        "iced-drinks": "Iced coffees, teas and fruit drinks for warm days.",
-        "hot-drinks": "Espresso drinks made with Gravaa coffee, hot chocolate and matcha.",
-        "bakery-pastry": "Croissants, pain au chocolat and small pastries to go with your cup.",
+      text: "Smoothies first, then everything that goes with them. Choose a range to see what is in it.",
+      // One entry per range, by its address. `cutout` is a drink on a clear
+      // background (menu-<address>.webp) set on the range's own colour; `photo`
+      // is a wide photo. A range without an entry keeps a plain card.
+      ranges: {
+        smoothies: {
+          cutout: true,
+          tint: "#FBE7B5",
+          alt: "A mango and orange smoothie",
+          line: "Fruit blended when you order. Where we started, and still what most people come for.",
+        },
+        "protein-shakes": {
+          cutout: true,
+          tint: "#DCEBC6",
+          alt: "An avocado protein shake",
+          line: "Blended with protein, for before or after training.",
+        },
+        frappes: {
+          cutout: true,
+          tint: "#F0DCC0",
+          alt: "A caramel frappé",
+          line: "Cold, blended and rich.",
+        },
+        "iced-drinks": {
+          cutout: true,
+          tint: "#E8D9CE",
+          alt: "An iced Spanish latte",
+          line: "Iced coffees, teas and fruit drinks for warm days.",
+        },
+        "hot-drinks": {
+          photo: "hot-drink",
+          alt: "A hot drink in a Smoothie Season cup, held in one hand",
+          line: "Espresso drinks made with Gravaa coffee, hot chocolate and matcha.",
+        },
+        "bakery-pastry": {
+          photo: "pastry-tray",
+          alt: "A tray of pains au chocolat carried by a Smoothie Season barista",
+          line: "Croissants, pain au chocolat and small pastries to go with your cup.",
+        },
       },
     },
     closing: {
