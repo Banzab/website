@@ -13,7 +13,7 @@ export const NEWS_CARD_FIELDS = `
   description,
   date,
   category,
-  "coverImage": content[_type == "image"][0]{ asset, crop, hotspot, alt },
+  "coverImage": content[_type == "image"][0]{ _key, asset, crop, hotspot, alt },
   "links": content[_type == "block"].markDefs[_type == "link"].href
 `;
 
@@ -75,14 +75,18 @@ export function plainText(text) {
     : text;
 }
 
-// A post's card in the page's language: its heading and summary.
+// A post's card in the page's language: its heading, its summary and the
+// description of its picture.
 export function localizeNewsCard(article, code) {
   const translation = newsTranslation(article?.slug?.current, code);
   if (!translation) return article;
+  const cover = article.coverImage;
+  const coverAlt = cover && translation.images?.[cover._key]?.alt;
   return {
     ...article,
     title: translation.title || article.title,
     description: translation.description || article.description,
+    ...(coverAlt ? { coverImage: { ...cover, alt: coverAlt } } : {}),
   };
 }
 

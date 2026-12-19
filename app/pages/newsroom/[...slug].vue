@@ -210,7 +210,7 @@ const { data: article, error: loadError } = await useSanityQuery(
     category,
     author,
     content,
-    "coverImage": content[_type == "image"][0]{ asset, crop, hotspot, alt },
+    "coverImage": content[_type == "image"][0]{ _key, asset, crop, hotspot, alt },
     "links": content[_type == "block"].markDefs[_type == "link"].href
   }`,
   { slug },
