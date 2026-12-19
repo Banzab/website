@@ -7,10 +7,11 @@
         class="inline-flex items-center gap-2 text-sm text-gray-400 font-light hover:text-gray-900 transition-colors"
       >
         <svg
-          class="w-4 h-4"
+          class="w-4 h-4 rtl:rotate-180"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             stroke-linecap="round"
@@ -19,7 +20,7 @@
             d="M7 17l-4-4m0 0l4-4m-4 4h18"
           />
         </svg>
-        <span>Newsroom</span>
+        <span>{{ words.title ?? "Newsroom" }}</span>
       </NuxtLink>
     </div>
 
@@ -30,7 +31,7 @@
           :datetime="article.date"
           class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium"
         >
-          {{ formatDate(article.date) }}
+          {{ formatNewsDate(article.date, words.months) }}
         </time>
         <span
           v-if="article.category"
@@ -40,25 +41,25 @@
           v-if="article.category"
           class="text-[11px] uppercase tracking-[0.12em] text-gray-400 font-medium"
         >
-          {{ article.category }}
+          {{ words.categories?.[article.category] ?? article.category }}
         </span>
       </div>
 
       <h1
         class="text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 tracking-tight leading-tight mb-6"
       >
-        {{ article.title }}
+        {{ post.title }}
       </h1>
 
       <p
-        v-if="article.description"
+        v-if="post.description"
         class="text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-xl mx-auto mb-6"
       >
-        {{ article.description }}
+        {{ post.description }}
       </p>
 
       <p v-if="article.author" class="text-xs text-gray-400 font-light">
-        By {{ article.author }}
+        {{ words.authors?.[article.author] ?? `By ${article.author}` }}
       </p>
     </div>
 
@@ -70,7 +71,7 @@
     <!-- Article Body -->
     <div class="max-w-2xl mx-auto px-6 md:px-8 mb-20 md:mb-28">
       <div class="article-content">
-        <template v-for="block in article.content" :key="block._key">
+        <template v-for="block in post.content" :key="block._key">
           <!-- Headings -->
           <h2 v-if="block._type === 'block' && block.style === 'h2'">
             {{ extractText(block) }}
@@ -142,7 +143,7 @@
         <p
           class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium text-center mb-10"
         >
-          More from the newsroom
+          {{ words.more ?? "More from the newsroom" }}
         </p>
         <div
           class="grid grid-cols-1 gap-8"
@@ -181,7 +182,15 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
-import { NEWS_CARD_FIELDS, youtubeIdFromUrl, newsCover } from "~/utils/news";
+import {
+  NEWS_CARD_FIELDS,
+  youtubeIdFromUrl,
+  newsCover,
+  formatNewsDate,
+  localizeArticle,
+  plainText,
+} from "~/utils/news";
+import { isNewsPostInAllLanguages } from "~/utils/locales";
 import { SITE_URL, ORGANIZATION_ID, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
 import { urlFor } from "~/utils/sanity";
 
@@ -212,6 +221,12 @@ const { data: relatedArticles } = await useSanityQuery(
   `*[_type == "newsroomArticle" && slug.current != $slug] | order(date desc) [0...2] { ${NEWS_CARD_FIELDS} }`,
   { slug },
 );
+
+// The post in the page's language. A post with no Kurdish or Arabic version
+// yet is shown in English, under the note the layout adds.
+const { locale, text, lp, localizedHead } = useLocale();
+const words = text("newsroom");
+const post = computed(() => localizeArticle(article.value, locale.value.code));
 
 function extractText(block) {
   if (!block.children) return "";
@@ -349,15 +364,6 @@ function renderBlock(block) {
     .join("");
 }
 
-function formatDate(dateString) {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 // Search and sharing tags, and the article described as a news article.
 usePageStatus({ missing: !article.value, failed: Boolean(loadError.value) });
 
@@ -371,29 +377,37 @@ useHead(() => {
       : cover.kind === "video"
         ? cover.shareSrc
         : undefined;
+  const title = plainText(post.value.title);
+  const description = plainText(post.value.description);
+  const tags = {
+    title: `${title} | Banzab Co. Newsroom`,
+    description,
+    path,
+    type: "article",
+    ...(image ? { image } : {}),
+  };
+  // A post published in all three languages names its other versions and has
+  // its own address in each. Any other post has one address: the English one.
+  const inAllLanguages = isNewsPostInAllLanguages(slug);
+  const pagePath = inAllLanguages ? lp(path) : path;
   return {
-    ...pageHead({
-      title: `${article.value.title} | Banzab Co. Newsroom`,
-      description: article.value.description,
-      path,
-      type: "article",
-      ...(image ? { image } : {}),
-    }),
+    ...(inAllLanguages ? localizedHead(tags) : pageHead(tags)),
     script: [
       jsonLd({
         "@type": "NewsArticle",
-        headline: article.value.title,
-        description: article.value.description,
+        headline: title,
+        description,
         datePublished: article.value.date,
-        mainEntityOfPage: `${SITE_URL}${path}`,
+        inLanguage: inAllLanguages ? locale.value.hreflang : "en",
+        mainEntityOfPage: `${SITE_URL}${pagePath}`,
         ...(image ? { image: [image] } : {}),
         author: { "@type": "Organization", name: "Banzab Co.", url: `${SITE_URL}/` },
         publisher: { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Banzab Co." },
       }),
       breadcrumbLd([
-        { name: "Banzab Co.", path: "/" },
-        { name: "Newsroom", path: "/newsroom" },
-        { name: article.value.title, path },
+        { name: "Banzab Co.", path: lp("/") },
+        { name: "Newsroom", path: lp("/newsroom") },
+        { name: title, path: pagePath },
       ]),
     ],
   };
@@ -437,8 +451,8 @@ useHead(() => {
 }
 
 .article-content blockquote {
-  border-left: 2px solid #e5e7eb;
-  padding-left: 1.5rem;
+  border-inline-start: 2px solid #e5e7eb;
+  padding-inline-start: 1.5rem;
   margin: 2rem 0;
   font-style: italic;
   color: #9ca3af;

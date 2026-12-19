@@ -3,7 +3,7 @@
     <PageHeader
       :eyebrow="L.eyebrow ?? 'News'"
       :title="L.title ?? 'Newsroom'"
-      :intro="L.intro ? `${L.intro} ${L.englishNote}` : 'News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra.'"
+      :intro="pageIntro"
     />
 
     <div class="max-w-6xl mx-auto px-6 md:px-8 mb-16 md:mb-20">
@@ -104,9 +104,9 @@
 
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
-import { NEWS_CARD_FIELDS } from "~/utils/news";
+import { NEWS_CARD_FIELDS, hasNewsTranslation } from "~/utils/news";
 
-const { text, localizedHead } = useLocale();
+const { text, locale, localizedHead } = useLocale();
 const L = text("newsroom");
 const chrome = text("chrome");
 
@@ -128,6 +128,15 @@ const { data: articles } = await useSanityQuery(
 );
 
 const allArticles = computed(() => articles.value || []);
+
+// In Kurdish and Arabic the intro says so if any post is still English only.
+const pageIntro = computed(() => {
+  if (!L.value.intro) return "News from Banzab Co. and its brands: Smoothie Season, Gravaa and Pyarra.";
+  const someEnglishOnly = allArticles.value.some(
+    (article) => !hasNewsTranslation(article.slug?.current, locale.value.code),
+  );
+  return someEnglishOnly ? `${L.value.intro} ${L.value.someEnglishNote ?? L.value.englishNote}` : L.value.intro;
+});
 
 // Categories that actually have posts, in the order they first appear.
 const categories = computed(() => [

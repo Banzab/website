@@ -1,5 +1,8 @@
-// Shared helpers for news posts: the list query fields, dates, YouTube links
-// and the picture shown on a post's card.
+// Shared helpers for news posts: the list query fields, dates, YouTube links,
+// the picture shown on a post's card, and the Kurdish and Arabic versions.
+import { newsTranslation } from "~/locales/news";
+import { SITE_URL } from "~/utils/seo";
+import { withLocale } from "~/utils/locales";
 
 // Fields every list of posts needs. `coverImage` is the first picture in the
 // post body and `links` are the links in its text (used to spot a video).
@@ -56,4 +59,84 @@ export function newsCover(article) {
     };
   }
   return { kind: "none" };
+}
+
+// --- Kurdish and Arabic versions (the text is in app/locales/news.js) ---
+
+export function hasNewsTranslation(slug, code) {
+  return code === "en" || Boolean(newsTranslation(slug, code));
+}
+
+// Text for places that cannot hold the invisible direction marks used inside
+// right-to-left sentences: the browser tab, search and sharing tags.
+export function plainText(text) {
+  return typeof text === "string"
+    ? text.replace(/[\u2066\u2069]/g, "").replace(/\u00a0/g, " ")
+    : text;
+}
+
+// A post's card in the page's language: its heading and summary.
+export function localizeNewsCard(article, code) {
+  const translation = newsTranslation(article?.slug?.current, code);
+  if (!translation) return article;
+  return {
+    ...article,
+    title: translation.title || article.title,
+    description: translation.description || article.description,
+  };
+}
+
+// One translated line turned back into the pieces a paragraph is made of.
+// **words** are bold; [words](key) is the link with that key in the English
+// paragraph, and may be bold inside: [**words**](key).
+function piecesFrom(line) {
+  const pieces = [];
+  const pattern = /\[(.+?)\]\((\w+)\)|\*\*(.+?)\*\*/g;
+  let last = 0;
+  for (const match of line.matchAll(pattern)) {
+    if (match.index > last) pieces.push({ text: line.slice(last, match.index), marks: [] });
+    if (match[2]) {
+      const bold = /^\*\*(.+)\*\*$/.exec(match[1]);
+      pieces.push({ text: bold ? bold[1] : match[1], marks: bold ? ["strong", match[2]] : [match[2]] });
+    } else {
+      pieces.push({ text: match[3], marks: ["strong"] });
+    }
+    last = match.index + match[0].length;
+  }
+  if (last < line.length) pieces.push({ text: line.slice(last), marks: [] });
+  return pieces.map((piece, index) => ({ _type: "span", _key: `t${index}`, ...piece }));
+}
+
+// A link to a page of this site, pointed at the same page in the reader's language.
+function localizedHref(href, code) {
+  if (typeof href !== "string" || !href.startsWith(`${SITE_URL}/`)) return href;
+  return SITE_URL + withLocale(href.slice(SITE_URL.length), code);
+}
+
+// A whole post in the page's language. Pieces without a translated line keep
+// their English text, so a post that gains a paragraph still reads in full.
+export function localizeArticle(article, code) {
+  const translation = newsTranslation(article?.slug?.current, code);
+  if (!article || !translation) return article;
+  const content = (article.content || []).map((block) => {
+    if (block._type === "image") {
+      const words = translation.images?.[block._key];
+      return words ? { ...block, alt: words.alt || block.alt, caption: words.caption || block.caption } : block;
+    }
+    const line = translation.blocks?.[block._key];
+    if (block._type !== "block" || !line) return block;
+    return {
+      ...block,
+      children: piecesFrom(line),
+      markDefs: (block.markDefs || []).map((def) =>
+        def._type === "link" ? { ...def, href: localizedHref(def.href, code) } : def,
+      ),
+    };
+  });
+  return {
+    ...article,
+    title: translation.title || article.title,
+    description: translation.description || article.description,
+    content,
+  };
 }

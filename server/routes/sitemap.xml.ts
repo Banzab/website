@@ -1,5 +1,7 @@
 // The list of pages for search engines, built from the fixed pages plus every
 // brand, product range, product and news post in the content system.
+import { newsTranslations } from "../../app/locales/news.js";
+
 const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
@@ -61,6 +63,24 @@ export default defineEventHandler(async (event) => {
     );
   });
 
+  // A post that has a Kurdish and an Arabic version is listed in all three
+  // languages, each naming the others. Any other post is listed once.
+  const postEntries = (post: { slug: string; date?: string }) => {
+    const path = `/newsroom/${post.slug}`;
+    const translations = newsTranslations as Record<string, Record<string, unknown>>;
+    if (!translations.ckb?.[post.slug] || !translations.ar?.[post.slug]) return [entry(path, post.date)];
+    const alternates = [...languages, { hreflang: "x-default", prefix: "" }]
+      .map(
+        (language) =>
+          `<xhtml:link rel="alternate" hreflang="${language.hreflang}" href="${escape(SITE + inLanguage(path, language.prefix))}"/>`,
+      )
+      .join("");
+    return languages.map(
+      (language) =>
+        `  <url><loc>${escape(SITE + inLanguage(path, language.prefix))}</loc>${post.date ? `<lastmod>${escape(post.date)}</lastmod>` : ""}${alternates}</url>`,
+    );
+  };
+
   const lines = [
     ...translatedEntries,
     ...fixedPages.map((path) => entry(path)),
@@ -76,7 +96,7 @@ export default defineEventHandler(async (event) => {
           ),
         ]),
     ]),
-    ...posts.map((post) => entry(`/newsroom/${post.slug}`, post.date)),
+    ...posts.flatMap((post) => postEntries(post)),
   ];
 
   setHeader(event, "content-type", "application/xml; charset=utf-8");

@@ -85,14 +85,14 @@
         class="mb-3 font-light leading-snug tracking-tight text-gray-900 decoration-1 underline-offset-4 group-hover:underline"
         :class="featured ? 'text-2xl md:text-3xl lg:text-4xl' : 'text-xl md:text-2xl'"
       >
-        {{ article.title }}
+        {{ shown.title }}
       </component>
 
       <p
         class="text-sm font-light leading-relaxed text-gray-500"
         :class="featured ? 'md:text-base' : 'line-clamp-3'"
       >
-        {{ article.description }}
+        {{ shown.description }}
       </p>
 
       <span
@@ -121,7 +121,7 @@
 
 <script setup>
 import { urlFor } from "~/utils/sanity";
-import { formatNewsDate, newsCover } from "~/utils/news";
+import { formatNewsDate, newsCover, localizeNewsCard } from "~/utils/news";
 
 const props = defineProps({
   // A post fetched with NEWS_CARD_FIELDS.
@@ -131,9 +131,11 @@ const props = defineProps({
   headingTag: { type: String, default: "h3" },
 });
 
-// Labels in the page's language. Post titles and summaries stay as written.
-const { text } = useLocale();
+// Labels in the page's language, and the post's heading and summary when the
+// post has been translated into it.
+const { text, locale } = useLocale();
 const N = text("newsroom");
+const shown = computed(() => localizeNewsCard(props.article, locale.value.code));
 const categoryLabel = computed(
   () => N.value.categories?.[props.article.category] ?? props.article.category,
 );

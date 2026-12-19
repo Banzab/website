@@ -3,14 +3,17 @@
 //
 // English has no prefix (/brands). Kurdish and Arabic pages live under /ku and
 // /ar (/ku/brands, /ar/brands). The routes are created in nuxt.config.ts.
+import { newsTranslations } from "~/locales/news";
+
 export const LOCALES = [
   { code: "en", prefix: "", hreflang: "en", label: "English", dir: "ltr" },
   { code: "ckb", prefix: "/ku", hreflang: "ckb", label: "کوردی", dir: "rtl", ogLocale: "ckb_IQ" },
   { code: "ar", prefix: "/ar", hreflang: "ar", label: "العربية", dir: "rtl", ogLocale: "ar_IQ" },
 ];
 
-// Pages whose text is translated. Every other page (a brand's own pages, news
-// posts, the privacy notice) shows its English text under /ku and /ar.
+// Pages whose text is translated. Every other page (a brand's own pages, the
+// privacy notice) shows its English text under /ku and /ar. A news post counts
+// as translated in a language once it has an entry in app/locales/news.js.
 export const TRANSLATED_PATHS = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
 
 function matchLocale(path) {
@@ -46,7 +49,14 @@ export function withLocale(path, code) {
 
 export function isTranslatedPath(path = "/") {
   const bare = stripLocale(path).replace(/(.)\/$/, "$1");
-  return TRANSLATED_PATHS.includes(bare);
+  if (TRANSLATED_PATHS.includes(bare)) return true;
+  const post = /^\/newsroom\/(.+)$/.exec(bare);
+  return Boolean(post && newsTranslations[matchLocale(path).code]?.[post[1]]);
+}
+
+// A news post that exists in every language of the site.
+export function isNewsPostInAllLanguages(slug) {
+  return LOCALES.every((locale) => locale.code === "en" || newsTranslations[locale.code]?.[slug]);
 }
 
 // The other-language links search engines expect for a translated page.
