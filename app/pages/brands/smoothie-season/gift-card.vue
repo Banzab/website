@@ -298,7 +298,7 @@ onMounted(() => {
 useHead(() => {
   const english = locale.value.code === "en";
   const head = localizedHead({
-    title: english ? "Smoothie Season gift card | Banzab Co." : `${t.value.h1} | Banzab Co.`,
+    title: `${t.value.tab} | Banzab Co.`,
     description: english
       ? "How to buy and use a Smoothie Season gift card: watch the short video, pay at a branch and check your balance. In English, Kurdish and Arabic."
       : t.value.lead,

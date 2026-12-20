@@ -3,7 +3,9 @@
 // faq: [question, answer, 1 when the answer depends on the online balance check].
 export const giftCardText = {
 en:{dir:'ltr',
- h1:'Your Smoothie Season gift card',
+ h1:'Your Gift Card',
+ // The browser tab and link previews keep the brand's name, which the page shows as a logo.
+ tab:'Smoothie Season Gift Card',
  lead:"Everything about your card in 45 seconds. The same steps are written out below.",
  k1:"Part 1",k2:"Part 2",
  nBuy:"Buying a card",
@@ -74,7 +76,9 @@ en:{dir:'ltr',
  t6:'Issued by Smoothie Season, a Banzab Co. brand.',
  foot:'Smoothie Season · A Banzab Co. brand · Erbil, Kurdistan Region, Iraq'},
 ckb:{dir:'rtl',
- h1:'کارتی دیارییەکەت لە Smoothie Season',
+ h1:'کارتی دیارییەکەت',
+ // The browser tab and link previews keep the brand's name, which the page shows as a logo.
+ tab:'کارتی دیارییەکەت لە Smoothie Season',
  lead:"هەموو شتێک دەربارەی کارتەکەت لە 45 چرکەدا. هەمان هەنگاوەکان لە خوارەوە نووسراون.",
  k1:"بەشی 1",k2:"بەشی 2",
  nBuy:"کڕینی کارت",
@@ -145,7 +149,9 @@ ckb:{dir:'rtl',
  t6:'لەلایەن Smoothie Season ـەوە دەرکراوە، یەکێک لە براندەکانی کۆمپانیای Banzab.',
  foot:'Smoothie Season · یەکێک لە براندەکانی Banzab · هەولێر، هەرێمی کوردستان، عێراق'},
 ar:{dir:'rtl',
- h1:'بطاقة الهدايا من Smoothie Season',
+ h1:'بطاقة الهدايا',
+ // The browser tab and link previews keep the brand's name, which the page shows as a logo.
+ tab:'بطاقة الهدايا من Smoothie Season',
  lead:"كل ما تحتاج معرفته عن بطاقتك في 45 ثانية. والخطوات نفسها مكتوبة في الأسفل.",
  k1:"الجزء 1",k2:"الجزء 2",
  nBuy:"شراء بطاقة",
