@@ -14,7 +14,7 @@ export const brandPages = {
     eyebrow: "Smoothies, coffee & shakes",
     // The page opens with the brand's logo, then this line as its title.
     logo: "/photos/brands/smoothie-season/logo-black.png",
-    title: "A café brand from Erbil.",
+    title: "Smoothies first.",
     tabs: {
       overview: "Overview",
       menu: "Menu",
@@ -30,7 +30,7 @@ export const brandPages = {
       link: "How gift cards work",
       alt: "Smoothie Season gift card,",
     },
-    lead: "We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
+    lead: "A café brand from Erbil. We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
     facts: [
       { label: "Founded", value: "2019" },
       { label: "Home", value: "Erbil, Iraq" },
@@ -83,7 +83,7 @@ export const brandPages = {
     menu: {
       label: "Menu",
       heading: "What we serve.",
-      text: "Smoothies first, then everything that goes with them. Choose a range to see what is in it.",
+      text: "Smoothies, and everything that goes with them. Choose a range to see what is in it.",
       // One entry per range, by its address. `cutout` is a drink on a clear
       // background (menu-<address>.webp) set on the range's own colour; `photo`
       // is a wide photo. A range without an entry keeps a plain card.
