@@ -41,6 +41,16 @@ export function youtubeIdFromUrl(url) {
   return match ? match[1] : null;
 }
 
+// Returns the files of a video kept on this site when the address is one of
+// its Full HD files (…/name-1080.mp4), or null for any other address. Beside
+// that file sit a lighter one (name-720.mp4) and the opening picture (name.jpg).
+export function siteVideoFromUrl(url) {
+  if (typeof url !== "string" || !url.startsWith(`${SITE_URL}/`)) return null;
+  const match = /^(\/[\w\-/]+)-1080\.mp4$/.exec(url.slice(SITE_URL.length));
+  if (!match) return null;
+  return { hd: `${match[1]}-1080.mp4`, light: `${match[1]}-720.mp4`, poster: `${match[1]}.jpg` };
+}
+
 // What a post's card shows: its first picture, else the cover of the video it
 // links to, else nothing (the card then shows a drawing made for that post).
 export function newsCover(article) {
@@ -48,6 +58,11 @@ export function newsCover(article) {
     return { kind: "image", image: article.coverImage };
   }
   const videoId = (article?.links || []).map(youtubeIdFromUrl).find(Boolean);
+  const siteVideo = (article?.links || []).map(siteVideoFromUrl).find(Boolean);
+  if (!videoId && siteVideo) {
+    const poster = SITE_URL + siteVideo.poster;
+    return { kind: "video", src: poster, shareSrc: poster };
+  }
   if (videoId) {
     return {
       kind: "video",
@@ -112,9 +127,16 @@ function piecesFrom(line) {
 }
 
 // A link to a page of this site, pointed at the same page in the reader's language.
+// Pages that stand on their own and pick their language from the end of the
+// address (#ckb, #ar) instead of living under /ku and /ar.
+const OWN_LANGUAGE_PAGES = ["/brands/smoothie-season/gift-card/"];
+
 function localizedHref(href, code) {
   if (typeof href !== "string" || !href.startsWith(`${SITE_URL}/`)) return href;
-  return SITE_URL + withLocale(href.slice(SITE_URL.length), code);
+  const path = href.slice(SITE_URL.length);
+  if (/\.\w{2,4}$/.test(path)) return href; // a file (a video, a picture), not a page
+  if (OWN_LANGUAGE_PAGES.includes(path)) return `${href}#${code}`;
+  return SITE_URL + withLocale(path, code);
 }
 
 // A whole post in the page's language. Pieces without a translated line keep

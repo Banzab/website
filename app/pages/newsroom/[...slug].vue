@@ -125,6 +125,18 @@
               </a>
             </figcaption>
           </figure>
+          <!-- A video kept on this site: a paragraph that is only a link to its file plays in the page -->
+          <figure v-else-if="siteVideo(block)" class="my-10">
+            <SiteVideo
+              :video="siteVideo(block)"
+              :title="extractText(block)"
+              :play-label="words.play ?? 'Play video'"
+              :pause-label="words.pause ?? 'Pause video'"
+            />
+            <figcaption class="text-xs text-gray-400 font-light mt-3 text-center">
+              {{ extractText(block) }}
+            </figcaption>
+          </figure>
           <!-- Normal paragraph -->
           <p
             v-else-if="block._type === 'block'"
@@ -185,6 +197,7 @@ import { useSanityQuery } from "~/composables/useSanity";
 import {
   NEWS_CARD_FIELDS,
   youtubeIdFromUrl,
+  siteVideoFromUrl,
   newsCover,
   formatNewsDate,
   localizeArticle,
@@ -321,6 +334,16 @@ onBeforeUnmount(() => {
 // Returns the YouTube video id when a paragraph is nothing but a link to a
 // YouTube video, so the article can show a player instead of a text link.
 function youtubeId(block) {
+  return youtubeIdFromUrl(onlyLink(block));
+}
+
+// The same for a video kept on this site: returns its files, or null.
+function siteVideo(block) {
+  return siteVideoFromUrl(onlyLink(block));
+}
+
+// The address a paragraph links to when the whole paragraph is that one link.
+function onlyLink(block) {
   if (block._type !== "block" || !block.children) return null;
   if (block.style && block.style !== "normal") return null;
   if (block.listItem) return null;
@@ -331,7 +354,7 @@ function youtubeId(block) {
       def._type === "link" &&
       spans.every((child) => child.marks && child.marks.includes(def._key)),
   );
-  return link ? youtubeIdFromUrl(link.href) : null;
+  return link ? link.href : null;
 }
 
 function renderBlock(block) {
@@ -379,6 +402,8 @@ useHead(() => {
         : undefined;
   const title = plainText(post.value.title);
   const description = plainText(post.value.description);
+  // A video kept on this site is described to search engines with the post.
+  const ownVideo = (article.value.links || []).map(siteVideoFromUrl).find(Boolean);
   const tags = {
     title: `${title} | Banzab Co. Newsroom`,
     description,
@@ -401,6 +426,18 @@ useHead(() => {
         inLanguage: inAllLanguages ? locale.value.hreflang : "en",
         mainEntityOfPage: `${SITE_URL}${pagePath}`,
         ...(image ? { image: [image] } : {}),
+        ...(ownVideo
+          ? {
+              video: {
+                "@type": "VideoObject",
+                name: title,
+                description,
+                thumbnailUrl: [SITE_URL + ownVideo.poster],
+                uploadDate: article.value.date,
+                contentUrl: SITE_URL + ownVideo.hd,
+              },
+            }
+          : {}),
         author: { "@type": "Organization", name: "Banzab Co.", url: `${SITE_URL}/` },
         publisher: { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Banzab Co." },
       }),
