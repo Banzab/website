@@ -61,6 +61,14 @@
       <p v-if="article.author" class="text-xs text-gray-400 font-light">
         {{ words.authors?.[article.author] ?? `By ${article.author}` }}
       </p>
+
+      <ShareButtons
+        class="mt-7"
+        :url="shareUrl"
+        :title="plainText(post.title)"
+        :labels="shareLabels"
+        centered
+      />
     </div>
 
     <!-- Divider -->
@@ -143,6 +151,15 @@
             v-html="renderBlock(block)"
           ></p>
         </template>
+      </div>
+
+      <!-- Share, again at the end of the post -->
+      <div class="mt-12 border-t border-gray-200 pt-8">
+        <ShareButtons
+          :url="shareUrl"
+          :title="plainText(post.title)"
+          :labels="shareLabels"
+        />
       </div>
     </div>
 
@@ -240,6 +257,19 @@ const { data: relatedArticles } = await useSanityQuery(
 const { locale, text, lp, localizedHead } = useLocale();
 const words = text("newsroom");
 const post = computed(() => localizeArticle(article.value, locale.value.code));
+
+// The post's own address in the page's language, for the share buttons.
+const shareUrl = computed(() => {
+  const path = `/newsroom/${slug}`;
+  return SITE_URL + (isNewsPostInAllLanguages(slug) ? lp(path) : path);
+});
+const shareLabels = computed(() => ({
+  share: words.value.share ?? "Share",
+  shareOn: words.value.shareOn ?? "Share on",
+  copy: words.value.copyLink ?? "Copy link",
+  copied: words.value.copied ?? "Link copied",
+  more: words.value.shareMore ?? "More ways to share",
+}));
 
 function extractText(block) {
   if (!block.children) return "";
