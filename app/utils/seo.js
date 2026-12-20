@@ -1,6 +1,8 @@
 // The same search and sharing tags for every page, from a title, a description and a path.
 export const SITE_URL = "https://www.banzab.com";
-const DEFAULT_IMAGE = `${SITE_URL}/og-banzab.png`;
+// The picture shown when a page is shared as a link. The number makes apps that
+// keep old previews (WhatsApp, LinkedIn) fetch the picture again after it changes.
+const DEFAULT_IMAGE = `${SITE_URL}/og-banzab.png?v=2`;
 
 // `alternates` lists the same page in other languages: [{ hreflang, path }].
 // `type` is "website" or "article". `noindex` keeps a page out of search results.
