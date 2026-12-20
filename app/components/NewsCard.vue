@@ -18,7 +18,7 @@
         v-if="showPicture"
         ref="pictureElement"
         :src="pictureUrl"
-        :alt="shown.coverImage?.alt || ''"
+        :alt="cover.kind === 'image' ? shown.coverImage?.alt || '' : ''"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         @error="pictureFailed = true"

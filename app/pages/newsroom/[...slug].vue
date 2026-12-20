@@ -432,7 +432,7 @@ useHead(() => {
                 "@type": "VideoObject",
                 name: title,
                 description,
-                thumbnailUrl: [SITE_URL + ownVideo.poster],
+                thumbnailUrl: [SITE_URL + ownVideo.cover],
                 uploadDate: article.value.date,
                 contentUrl: SITE_URL + ownVideo.hd,
               },

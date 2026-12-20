@@ -43,26 +43,32 @@ export function youtubeIdFromUrl(url) {
 
 // Returns the files of a video kept on this site when the address is one of
 // its Full HD files (…/name-1080.mp4), or null for any other address. Beside
-// that file sit a lighter one (name-720.mp4) and the opening picture (name.jpg).
+// that file sit a lighter one (name-720.mp4), the opening picture the player
+// shows (name.jpg) and the cover for cards and link previews (name-cover.jpg).
 export function siteVideoFromUrl(url) {
   if (typeof url !== "string" || !url.startsWith(`${SITE_URL}/`)) return null;
   const match = /^(\/[\w\-/]+)-1080\.mp4$/.exec(url.slice(SITE_URL.length));
   if (!match) return null;
-  return { hd: `${match[1]}-1080.mp4`, light: `${match[1]}-720.mp4`, poster: `${match[1]}.jpg` };
+  return {
+    hd: `${match[1]}-1080.mp4`,
+    light: `${match[1]}-720.mp4`,
+    poster: `${match[1]}.jpg`,
+    cover: `${match[1]}-cover.jpg`,
+  };
 }
 
-// What a post's card shows: its first picture, else the cover of the video it
-// links to, else nothing (the card then shows a drawing made for that post).
+// What a post's card shows: the cover of a video kept on this site, else the
+// post's first picture, else the cover of the YouTube video it links to, else
+// nothing (the card then shows a drawing made for that post).
 export function newsCover(article) {
+  const siteVideo = (article?.links || []).map(siteVideoFromUrl).find(Boolean);
+  if (siteVideo) {
+    return { kind: "video", src: siteVideo.cover, shareSrc: SITE_URL + siteVideo.cover };
+  }
   if (article?.coverImage?.asset) {
     return { kind: "image", image: article.coverImage };
   }
   const videoId = (article?.links || []).map(youtubeIdFromUrl).find(Boolean);
-  const siteVideo = (article?.links || []).map(siteVideoFromUrl).find(Boolean);
-  if (!videoId && siteVideo) {
-    const poster = SITE_URL + siteVideo.poster;
-    return { kind: "video", src: poster, shareSrc: poster };
-  }
   if (videoId) {
     return {
       kind: "video",
