@@ -68,23 +68,14 @@
       <div
         class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center"
       >
-        <!-- Product Image -->
-        <div
-          class="relative aspect-square rounded-3xl overflow-hidden"
-          :style="{ background: productGradient(product.color) }"
-        >
-          <img
-            v-if="product.image"
-            :src="urlFor(product.image).width(800).auto('format').url()"
-            :alt="product.name"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
-          <div v-else class="absolute inset-0 flex items-center justify-center">
-            <span class="text-white/10 text-[10rem] font-light leading-none">
-              {{ product.name.charAt(0) }}
-            </span>
-          </div>
-        </div>
+        <!-- Product picture: the product centred on one flat colour -->
+        <ProductCutout
+          class="aspect-square rounded-3xl"
+          :src="product.image ? urlFor(product.image).width(900).auto('format').url() : ''"
+          :alt="product.name"
+          :color="product.color"
+          eager
+        />
 
         <!-- Product Info -->
         <div>
@@ -131,7 +122,7 @@
             </p>
             <div class="flex flex-wrap gap-2">
               <span
-                v-for="benefit in product.healthBenefits"
+                v-for="benefit in [...new Set(product.healthBenefits)]"
                 :key="benefit"
                 class="px-3 py-1.5 bg-gray-50 text-xs text-gray-600 font-medium rounded-full"
               >
@@ -294,25 +285,12 @@
           class="group block"
         >
           <div class="rounded-2xl overflow-hidden">
-            <div
-              class="relative aspect-[4/3] overflow-hidden rounded-2xl"
-              :style="{ background: productGradient(p.color) }"
-            >
-              <img
-                v-if="p.image"
-                :src="urlFor(p.image).width(600).auto('format').url()"
-                :alt="p.name"
-                class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div
-                v-else
-                class="absolute inset-0 flex items-center justify-center"
-              >
-                <span class="text-white/20 text-6xl font-light">{{
-                  p.name.charAt(0)
-                }}</span>
-              </div>
-            </div>
+            <ProductCutout
+              class="aspect-[4/3] rounded-2xl"
+              :src="p.image ? urlFor(p.image).width(600).auto('format').url() : ''"
+              :alt="p.name"
+              :color="p.color"
+            />
             <div class="pt-5">
               <h3
                 class="text-lg font-light text-gray-900 tracking-tight group-hover:text-gray-500 transition-colors mb-1"
@@ -516,19 +494,6 @@ const nutritionGridCols = computed(() => {
   if (count <= 5) return 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5';
   return 'grid-cols-2 md:grid-cols-3 lg:grid-cols-6';
 });
-
-function productGradient(color) {
-  const hex = color?.hex || "#1a1a2e";
-  return `linear-gradient(135deg, ${hex} 0%, ${adjustBrightness(hex, -30)} 50%, #111827 100%)`;
-}
-
-function adjustBrightness(hex, amount) {
-  const num = parseInt(hex.replace("#", ""), 16);
-  const r = Math.max(0, Math.min(255, (num >> 16) + amount));
-  const g = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amount));
-  const b = Math.max(0, Math.min(255, (num & 0x0000ff) + amount));
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
-}
 
 function formatDate(dateStr) {
   if (!dateStr) return "";
