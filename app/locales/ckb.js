@@ -2,7 +2,7 @@
 // and the content system; a page uses these words when its address starts
 // with /ku. The franchising page keeps its own file (utils/franchising.js).
 //
-// Brand and place names stay in Latin letters, as on signs and packaging.
+// Brand and café names are written in Kurdish; product names stay as printed on the pack.
 // The same rules as English apply: no supplier names, no sales figures,
 // "12 cafés open or under construction", and "Kurdistan Region, Iraq" together.
 const contactLine =

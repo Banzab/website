@@ -9,7 +9,7 @@
         <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 17l-4-4m0 0l4-4m-4 4h18" />
         </svg>
-        <span>Brands</span>
+        <span>{{ chrome.nav?.brands ?? "Brands" }}</span>
       </NuxtLink>
     </div>
 
@@ -31,7 +31,7 @@
           <circle cx="12" cy="12" r="5" />
           <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
         </svg>
-        <span>Follow on Instagram</span>
+        <span>{{ labels.instagram ?? "Follow on Instagram" }}</span>
       </a>
     </PageHeader>
 
@@ -59,7 +59,7 @@
     </div>
 
     <!-- About -->
-    <PageSection v-if="about.heading" label="About" :title="about.heading">
+    <PageSection v-if="about.heading" :label="labels.about ?? 'About'" :title="about.heading">
       <p
         v-for="(paragraph, index) in about.paragraphs"
         :key="index"
@@ -76,10 +76,10 @@
         :class="page.ranges.items.length > 2 ? 'lg:grid-cols-3' : ''"
       >
         <component
-          :is="range.category ? NuxtLink : 'div'"
-          v-for="range in page.ranges.items"
-          :key="range.name"
-          :to="range.category ? $lp(`/brands/${brandSlug}/${range.category}`) : undefined"
+          :is="range.linked ? NuxtLink : 'div'"
+          v-for="range in rangeItems"
+          :key="range.photo"
+          :to="range.linked ? $lp(`/brands/${brandSlug}/${range.category}`) : undefined"
           class="group block"
         >
           <div class="overflow-hidden rounded-2xl bg-gray-100">
@@ -91,7 +91,7 @@
               loading="lazy"
               :alt="range.alt"
               class="w-full aspect-[4/5] object-cover transition-transform duration-700"
-              :class="range.category ? 'group-hover:scale-[1.03]' : ''"
+              :class="range.linked ? 'group-hover:scale-[1.03]' : ''"
             />
           </div>
           <div class="mt-4 flex items-start justify-between gap-4">
@@ -100,7 +100,7 @@
               <p class="text-sm text-gray-500 font-light leading-relaxed">{{ range.text }}</p>
             </div>
             <span
-              v-if="range.category"
+              v-if="range.linked"
               class="mt-1 flex-shrink-0 text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180"
               aria-hidden="true"
             >→</span>
@@ -190,14 +190,15 @@
     >
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
         <ul class="border-t border-gray-200">
-          <li v-for="cafe in page.cafes.open" :key="cafe.name" class="border-b border-gray-200">
+          <li v-for="cafe in cafes" :key="cafe.place" class="border-b border-gray-200">
             <a
               :href="cafe.mapUrl"
+              :data-measure-place="cafe.place"
               target="_blank"
               rel="noopener"
               class="group flex items-center justify-between gap-4 py-4 text-lg font-light text-gray-900 hover:text-gray-500 transition-colors"
             >
-              <span>{{ cafe.name }}<span class="sr-only"> (opens in Google Maps)</span></span>
+              <span>{{ cafe.name }}<span class="sr-only"> ({{ labels.opensInMaps ?? "opens in Google Maps" }})</span></span>
               <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 17L17 7M17 7H7M17 7v10" />
               </svg>
@@ -242,11 +243,13 @@
       </div>
 
       <div v-if="menuCutouts.length" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <NuxtLink
+        <component
+          :is="cat.linked ? NuxtLink : 'div'"
           v-for="cat in menuCutouts"
           :key="cat._key"
-          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
-          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg"
+          :to="cat.linked ? $lp(`/brands/${brandSlug}/${cat.slug.current}`) : undefined"
+          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden"
+          :class="cat.linked ? 'transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg' : ''"
           :style="{ background: cat.card.tint }"
         >
           <div class="px-6 pt-7 md:pt-9">
@@ -256,28 +259,32 @@
               height="1000"
               loading="lazy"
               :alt="cat.card.alt"
-              class="mx-auto h-44 sm:h-56 lg:h-64 w-auto object-contain transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.03]"
+              class="mx-auto h-44 sm:h-56 lg:h-64 w-auto object-contain"
+              :class="cat.linked ? 'transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.03]' : ''"
             />
           </div>
           <div class="flex flex-col flex-1 p-4 md:p-6">
             <div class="flex items-center justify-between gap-3 mb-1.5">
-              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.name }}</h3>
+              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.title }}</h3>
               <span
+                v-if="cat.linked"
                 class="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 rounded-full bg-gray-900 text-white flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
                 aria-hidden="true"
               >→</span>
             </div>
             <p class="text-[13px] md:text-sm text-gray-700 font-light leading-relaxed">{{ cat.card.line }}</p>
           </div>
-        </NuxtLink>
+        </component>
       </div>
 
       <div v-if="menuPhotos.length" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mt-3 md:mt-4">
-        <NuxtLink
+        <component
+          :is="cat.linked ? NuxtLink : 'div'"
           v-for="cat in menuPhotos"
           :key="cat._key"
-          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
-          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden bg-stone-100 transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg"
+          :to="cat.linked ? $lp(`/brands/${brandSlug}/${cat.slug.current}`) : undefined"
+          class="group flex flex-col rounded-2xl md:rounded-3xl overflow-hidden bg-stone-100"
+          :class="cat.linked ? 'transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg' : ''"
         >
           <div class="overflow-hidden">
             <img
@@ -287,20 +294,22 @@
               height="1333"
               loading="lazy"
               :alt="cat.card.alt"
-              class="w-full aspect-[3/2] object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              class="w-full aspect-[3/2] object-cover"
+              :class="cat.linked ? 'transition-transform duration-700 group-hover:scale-[1.03]' : ''"
             />
           </div>
           <div class="p-4 md:p-6">
             <div class="flex items-center justify-between gap-3 mb-1.5">
-              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.name }}</h3>
+              <h3 class="text-lg md:text-xl font-normal text-gray-900 tracking-tight">{{ cat.title }}</h3>
               <span
+                v-if="cat.linked"
                 class="w-8 h-8 md:w-9 md:h-9 flex-shrink-0 rounded-full bg-gray-900 text-white flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180"
                 aria-hidden="true"
               >→</span>
             </div>
             <p class="text-[13px] md:text-sm text-gray-700 font-light leading-relaxed">{{ cat.card.line }}</p>
           </div>
-        </NuxtLink>
+        </component>
       </div>
 
       <!-- Ranges with no picture yet keep a plain card -->
@@ -309,18 +318,20 @@
         class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden"
         :class="menuCutouts.length || menuPhotos.length ? 'mt-3 md:mt-4' : ''"
       >
-        <NuxtLink
+        <component
+          :is="cat.linked ? NuxtLink : 'div'"
           v-for="cat in menuPlain"
           :key="cat._key"
-          :to="$lp(`/brands/${brandSlug}/${cat.slug.current}`)"
-          class="group bg-white p-6 md:p-8 hover:bg-stone-50 transition-colors"
+          :to="cat.linked ? $lp(`/brands/${brandSlug}/${cat.slug.current}`) : undefined"
+          class="group bg-white p-6 md:p-8"
+          :class="cat.linked ? 'hover:bg-stone-50 transition-colors' : ''"
         >
           <div class="flex items-center justify-between gap-4 mb-2">
-            <h3 class="text-xl font-light text-gray-900 tracking-tight">{{ cat.name }}</h3>
-            <span class="text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180" aria-hidden="true">→</span>
+            <h3 class="text-xl font-light text-gray-900 tracking-tight">{{ cat.title }}</h3>
+            <span v-if="cat.linked" class="text-gray-400 group-hover:text-gray-900 transition-colors rtl:rotate-180" aria-hidden="true">→</span>
           </div>
           <p v-if="cat.description" class="text-sm text-gray-500 font-light leading-relaxed">{{ cat.description }}</p>
-        </NuxtLink>
+        </component>
       </div>
       </div>
     </section>
@@ -335,19 +346,21 @@
       >
         <div>
           <h2 class="text-2xl md:text-3xl font-light text-gray-900 tracking-tight mb-2">
-            Bring Smoothie Season to your city.
+            {{ labels.franchiseHeading ?? "Bring Smoothie Season to your city." }}
           </h2>
           <p class="text-base text-gray-500 font-light leading-relaxed max-w-xl">
-            We work with local operators who fund and run their own cafés, with
-            our recipes, supply and training behind them.
+            {{
+              labels.franchiseText ??
+              "We work with local operators who fund and run their own cafés, with our recipes, supply and training behind them."
+            }}
           </p>
         </div>
         <NuxtLink
           :to="$lp('/franchising')"
           class="inline-flex items-center gap-3 flex-shrink-0 text-sm font-medium text-gray-900 hover:text-gray-500 transition-colors"
         >
-          <span>Smoothie Season franchise</span>
-          <span aria-hidden="true">→</span>
+          <span>{{ labels.franchiseLink ?? "Smoothie Season franchise" }}</span>
+          <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span>
         </NuxtLink>
       </div>
     </div>
@@ -380,7 +393,8 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { brandCopy } from "~/utils/brands";
-import { brandPages, brandPhoto } from "~/utils/brandPages";
+import { brandPages, brandPageIn, brandPageLabels, brandPhoto } from "~/utils/brandPages";
+import { TRANSLATED_BRANDS } from "~/utils/locales";
 import { NuxtLink } from "#components";
 import { SITE_URL, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
 
@@ -394,13 +408,21 @@ const props = defineProps({
 // A brand with its own page copy (brandPages) needs only its name, its
 // Instagram link and its ranges from the content system. Any other brand
 // falls back to the text stored there.
+// `items` is how many products a range holds: a range with none is shown
+// without a link, because its own page would be empty.
 const hasPageCopy = Boolean(brandPages[props.brandSlug]);
 const brandFields = hasPageCopy
   ? `_id, name, slug, category, instagramUrl,
-    productCategories[] { _key, name, slug }`
+    productCategories[] { _key, name, slug, "items": count(products) }`
   : `_id, name, slug, category, description, sector, founded, location, instagramUrl,
     aboutHeading, aboutBody, productSectionTitle,
-    productCategories[] { _key, name, slug, description }`;
+    productCategories[] { _key, name, slug, description, "items": count(products) }`;
+
+// The page's language, and its words in that language.
+const { locale, lp, text, localizedHead } = useLocale();
+const chrome = text("chrome");
+const labels = computed(() => brandPageLabels(locale.value.code));
+const isTranslated = TRANSLATED_BRANDS.includes(props.brandSlug);
 
 const { data: company, error: loadError } = await useSanityQuery(
   `brand-${props.brandSlug}`,
@@ -415,8 +437,10 @@ function extractText(block) {
 
 // What this page says and shows. A brand without an entry falls back to its
 // own text from the content system and simply has no photos.
-const page = computed(() => brandPages[props.brandSlug] || {});
-const displayName = computed(() => brandCopy[props.brandSlug]?.name || company.value?.name);
+const page = computed(() => brandPageIn(props.brandSlug, locale.value.code) || {});
+const displayName = computed(
+  () => page.value.name || brandCopy[props.brandSlug]?.name || company.value?.name,
+);
 
 const facts = computed(() => {
   if (page.value.facts) return page.value.facts;
@@ -436,11 +460,36 @@ const about = computed(() => {
 
 const photo = (name, shape) => brandPhoto(props.brandSlug, name, shape);
 
-// The menu ranges, each with the picture and line this page gives it.
+// How many products each range holds, by the range's address.
+const itemsIn = computed(() =>
+  Object.fromEntries(
+    (company.value?.productCategories || []).map((cat) => [cat.slug?.current, cat.items || 0]),
+  ),
+);
+
+// The menu ranges, each with the picture and line this page gives it, its
+// name in the page's language, and whether it has a page of its own to open.
 const menuRanges = computed(() =>
-  (company.value?.productCategories || []).map((cat) => ({
-    ...cat,
-    card: page.value.menu?.ranges?.[cat.slug?.current] || null,
+  (company.value?.productCategories || []).map((cat) => {
+    const card = page.value.menu?.ranges?.[cat.slug?.current] || null;
+    return { ...cat, card, title: card?.name || cat.name, linked: (cat.items || 0) > 0 };
+  }),
+);
+
+// The ranges shown with a photo each (Gravaa, Pyarra).
+const rangeItems = computed(() =>
+  (page.value.ranges?.items || []).map((range) => ({
+    ...range,
+    linked: Boolean(range.category) && itemsIn.value[range.category] > 0,
+  })),
+);
+
+// The cafés: the name in the page's language on screen, and the English name
+// kept for counting which café's map is opened.
+const cafes = computed(() =>
+  (page.value.cafes?.open || []).map((cafe, index) => ({
+    ...cafe,
+    place: brandPages[props.brandSlug]?.cafes?.open?.[index]?.name || cafe.name,
   })),
 );
 const menuCutouts = computed(() => menuRanges.value.filter((cat) => cat.card?.cutout));
@@ -480,10 +529,14 @@ useHead(() => {
   if (!company.value) return missingPageHead();
   const name = displayName.value;
   const path = `/brands/${props.brandSlug}`;
-  const description = brandSeo.value.seoDescription || company.value.description;
+  const description =
+    page.value.seoDescription || brandSeo.value.seoDescription || company.value.description;
+  // A translated brand page names its other languages; any other brand page
+  // exists in English only.
+  const head = isTranslated ? localizedHead : pageHead;
   return {
-    ...pageHead({
-      title: brandSeo.value.seoTitle || `${name} | Banzab Co.`,
+    ...head({
+      title: page.value.seoTitle || brandSeo.value.seoTitle || `${name} | Banzab Co.`,
       description,
       path,
       ...(page.value.hero ? { image: `${SITE_URL}${photo(page.value.hero.photo, "wide").src}` } : {}),
@@ -492,14 +545,15 @@ useHead(() => {
       jsonLd({
         "@type": "Brand",
         name,
-        url: `${SITE_URL}${path}`,
+        url: `${SITE_URL}${isTranslated ? lp(path) : path}`,
         description,
+        ...(isTranslated ? { inLanguage: locale.value.hreflang } : {}),
         ...(company.value.instagramUrl ? { sameAs: [company.value.instagramUrl] } : {}),
       }),
       breadcrumbLd([
-        { name: "Banzab Co.", path: "/" },
-        { name: "Brands", path: "/brands" },
-        { name, path },
+        { name: "Banzab Co.", path: lp("/") },
+        { name: chrome.value.nav?.brands ?? "Brands", path: lp("/brands") },
+        { name, path: isTranslated ? lp(path) : path },
       ]),
     ],
   };

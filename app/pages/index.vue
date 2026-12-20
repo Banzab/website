@@ -19,6 +19,7 @@
             playsinline
             preload="auto"
             aria-hidden="true"
+            poster="/photos/home/hero-poster.jpg"
             class="w-full h-full object-cover"
             src="https://ve5dvwwadbjuag7n.public.blob.vercel-storage.com/banzab-hero.mp4"
           ></video>
@@ -228,6 +229,16 @@ const pageTitle = "Banzab Co. | Food & Beverage Brands from Erbil";
 const pageDescription =
   "Banzab is the Erbil company behind Smoothie Season, Gravaa and Pyarra. We build food and beverage brands and stay involved in how their products are made, supplied and sold.";
 
+// The video's first frame is a picture kept with the site. It is fetched
+// first, so the top of the page is filled the moment it opens, and the
+// connection to the video's host is opened early so the video follows sooner.
+useHead({
+  link: [
+    { rel: "preload", as: "image", href: "/photos/home/hero-poster.jpg", fetchpriority: "high" },
+    { rel: "preconnect", href: "https://ve5dvwwadbjuag7n.public.blob.vercel-storage.com" },
+  ],
+});
+
 useHead(() => ({
   ...localizedHead({
     title: L.value.seoTitle ?? pageTitle,
@@ -293,6 +304,7 @@ useHead(() => ({
 }
 
 .video-container {
+  background: #14110f;
   position: absolute;
   top: 50%;
   left: 50%;

@@ -43,7 +43,7 @@ export default defineNuxtPlugin(() => {
 
       if (host === "wa.me" || host.endsWith("whatsapp.com")) return measure("WhatsApp started");
       if (host === "share.google" || host === "maps.app.goo.gl" || (host.endsWith("google.com") && url.pathname.startsWith("/maps"))) {
-        return measure("Map opened", { place: label(link) });
+        return measure("Map opened", { place: link.dataset.measurePlace || label(link) });
       }
       if (host.endsWith("instagram.com")) return measure("Instagram opened", { account: url.pathname.replace(/\//g, "") });
       if (host.endsWith("youtube.com") || host === "youtu.be") return measure("YouTube opened");

@@ -11,6 +11,9 @@ const fixedPages = ["/privacy", "/brands/smoothie-season/gift-card/"];
 // Pages published in English, Kurdish and Arabic. Each version lists the
 // others, so search engines show the right one to each reader.
 const translatedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
+// Brands whose own page is also published in Kurdish and Arabic
+// (the same list as TRANSLATED_BRANDS in app/utils/locales.js).
+const translatedBrands = ["smoothie-season", "gravaa", "pyarra"];
 const languages = [
   { hreflang: "en", prefix: "" },
   { hreflang: "ckb", prefix: "/ku" },
@@ -50,7 +53,8 @@ export default defineEventHandler(async (event) => {
   const entry = (path: string, lastmod?: string) =>
     `  <url><loc>${escape(SITE + path)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ""}</url>`;
 
-  const translatedEntries = translatedPages.flatMap((path) => {
+  // One page listed once per language, each entry naming the others.
+  const inEveryLanguage = (path: string) => {
     const alternates = [...languages, { hreflang: "x-default", prefix: "" }]
       .map(
         (language) =>
@@ -61,7 +65,8 @@ export default defineEventHandler(async (event) => {
       (language) =>
         `  <url><loc>${escape(SITE + inLanguage(path, language.prefix))}</loc>${alternates}</url>`,
     );
-  });
+  };
+  const translatedEntries = translatedPages.flatMap(inEveryLanguage);
 
   // A post that has a Kurdish and an Arabic version is listed in all three
   // languages, each naming the others. Any other post is listed once.
@@ -86,7 +91,9 @@ export default defineEventHandler(async (event) => {
     ...fixedPages.map((path) => entry(path)),
     // Each brand, then its product ranges that have products, then the products.
     ...brands.flatMap((brand) => [
-      entry(`/brands/${brand.slug}`),
+      ...(translatedBrands.includes(brand.slug)
+        ? inEveryLanguage(`/brands/${brand.slug}`)
+        : [entry(`/brands/${brand.slug}`)]),
       ...(brand.categories || [])
         .filter((range) => range.products?.length)
         .flatMap((range) => [

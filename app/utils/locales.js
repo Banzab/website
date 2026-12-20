@@ -11,10 +11,15 @@ export const LOCALES = [
   { code: "ar", prefix: "/ar", hreflang: "ar", label: "العربية", dir: "rtl", ogLocale: "ar_IQ" },
 ];
 
-// Pages whose text is translated. Every other page (a brand's own pages, the
-// privacy notice) shows its English text under /ku and /ar. A news post counts
-// as translated in a language once it has an entry in app/locales/news.js.
+// Pages whose text is translated. Every other page (a brand's range and
+// product pages, the privacy notice) shows its English text under /ku and /ar.
+// A news post counts as translated in a language once it has an entry in
+// app/locales/news.js.
 export const TRANSLATED_PATHS = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
+
+// Brands whose own page (/brands/<brand>) has Kurdish and Arabic words in
+// app/locales/brandPages.js.
+export const TRANSLATED_BRANDS = ["smoothie-season", "gravaa", "pyarra"];
 
 function matchLocale(path) {
   return (
@@ -50,6 +55,8 @@ export function withLocale(path, code) {
 export function isTranslatedPath(path = "/") {
   const bare = stripLocale(path).replace(/(.)\/$/, "$1");
   if (TRANSLATED_PATHS.includes(bare)) return true;
+  const brand = /^\/brands\/([^/]+)$/.exec(bare);
+  if (brand) return TRANSLATED_BRANDS.includes(brand[1]);
   const post = /^\/newsroom\/(.+)$/.exec(bare);
   return Boolean(post && newsTranslations[matchLocale(path).code]?.[post[1]]);
 }

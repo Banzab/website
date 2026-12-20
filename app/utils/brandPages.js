@@ -7,6 +7,8 @@
 // <name>-2000.jpg for wide ones (3:2). Each brand's `card` photo is the one on
 // its card on the home page and the Brands page.
 
+import { brandPageTranslations } from "~/locales/brandPages";
+
 export const brandPages = {
   "smoothie-season": {
     eyebrow: "Smoothies, coffee & shakes",
@@ -234,4 +236,32 @@ export function brandPhoto(brandSlug, name, shape = "tile") {
     src: `${base}-${large}.jpg`,
     srcset: `${base}-${small}.jpg ${small}w, ${base}-${large}.jpg ${large}w`,
   };
+}
+
+// Lays translated words over the English page: same shape, text only. Photos,
+// links and anything without a translation stay as they are in English.
+function withWords(base, words) {
+  if (words === undefined || words === null) return base;
+  if (Array.isArray(base)) return base.map((item, index) => withWords(item, words[index]));
+  if (base && typeof base === "object") {
+    const merged = { ...base };
+    for (const key of Object.keys(words)) {
+      merged[key] = key in base ? withWords(base[key], words[key]) : words[key];
+    }
+    return merged;
+  }
+  return words;
+}
+
+// A brand's page in the given language ("en", "ckb" or "ar").
+export function brandPageIn(brandSlug, code) {
+  const page = brandPages[brandSlug];
+  if (!page) return null;
+  return withWords(page, brandPageTranslations[code]?.[brandSlug]);
+}
+
+// The few fixed labels of the brand page (About, Follow on Instagram, ...).
+// Empty in English, where the page keeps its own words.
+export function brandPageLabels(code) {
+  return brandPageTranslations[code]?.ui || {};
 }
