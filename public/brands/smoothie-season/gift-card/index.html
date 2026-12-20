@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "How to Use Your Smoothie Season Gift Card", "description": "How to use your Smoothie Season gift card, in 45 seconds: choose your amount at the counter, give it or keep it, pay with it at Smoothie Season branches, and keep using it until the balance reaches zero.", "thumbnailUrl": ["https://www.banzab.com/brands/smoothie-season/gift-card/video.jpg"], "uploadDate": "2026-12-20", "duration": "PT45S", "embedUrl": "https://www.youtube-nocookie.com/embed/ls026VZcyOw", "contentUrl": "https://youtu.be/ls026VZcyOw", "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "How to Use Your Smoothie Season Gift Card", "description": "How to use your Smoothie Season gift card, in 45 seconds: choose your amount at the counter, give it or keep it, pay with it at Smoothie Season branches, and keep using it until the balance reaches zero.", "thumbnailUrl": ["https://www.banzab.com/brands/smoothie-season/gift-card/video.jpg"], "uploadDate": "2026-12-20", "duration": "PT45S", "embedUrl": "https://www.youtube-nocookie.com/embed/ls026VZcyOw", "contentUrl": "https://www.banzab.com/brands/smoothie-season/gift-card/how-to-1080.mp4", "inLanguage": "en"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
@@ -99,6 +99,19 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;font-weight:600;margin:0 0 
 [dir=rtl] h2{line-height:1.4}
 .video{background:#0d1f17;border-radius:18px;aspect-ratio:16/9;overflow:hidden;position:relative}
 .video iframe{border:0;width:100%;height:100%;display:block}
+.video video{width:100%;height:100%;display:block;object-fit:cover;background:#0d1f17}
+.player{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.pbtn{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;padding:0;background:#f9f1de;color:#173f36;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;transition:opacity .2s,transform .2s}
+.pbtn svg{width:34px;height:34px;display:block}
+.pbtn:hover{transform:scale(1.06)}
+.pbtn:focus-visible{outline:3px solid #f2b632;outline-offset:4px}
+.player.playing .pbtn{opacity:0}
+.player.playing .pbtn:focus-visible{opacity:1}
+@media (hover:hover){.player.playing:hover .pbtn{opacity:.9}}
+.player.wait .pbtn{opacity:0}
+.player.wait::after{content:"";position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;border:5px solid rgba(249,241,222,.35);border-top-color:#f9f1de;animation:pspin .9s linear infinite;pointer-events:none}
+@keyframes pspin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.pbtn{width:68px;height:68px}.pbtn svg{width:28px;height:28px}}
 .soon{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:#d9e6de;text-align:center;padding:16px;background:radial-gradient(circle at 30% 30%,rgba(242,182,50,.25),transparent 55%),radial-gradient(circle at 75% 70%,rgba(236,127,121,.25),transparent 50%)}
 .soon svg{width:54px;height:54px}
 .soon span{font-size:15px}
@@ -351,6 +364,10 @@ const VIDEOS = {
  pay:{en:'',ckb:'',ar:''},
  bal:{en:'',ckb:'',ar:''}
 };
+// The main video played straight from this site, with only a play and pause button: the file name without its ending,
+// per language ('how-to' means how-to-720.mp4 and how-to-1080.mp4 in this folder). A language with no file of its own
+// uses the English one. Leave en '' to go back to the YouTube player above.
+const FILES = { main:{en:'how-to',ckb:'',ar:''} };
 // Address that answers a balance request for a card number and PIN. Leave '' until the till system is connected:
 // while it is empty the form is shown switched off, with a note to ask the cashier.
 const BALANCE_API = '';
@@ -375,7 +392,7 @@ en:{dir:'ltr',
  b3d:"Our cashier activates the card when you pay, so it is ready to use straight away.",
  b4t:"Give it, or keep it",
  b4d:"Give it to someone special, or keep it and treat yourself. Whoever holds the card can use it.",
- usePic:"A friend hands a Smoothie Season gift card to another on a sofa", useH:"Received a gift card? Here’s how to use it",
+ pPlay:"Play video", pPause:"Pause video", usePic:"A friend hands a Smoothie Season gift card to another on a sofa", useH:"Received a gift card? Here’s how to use it",
  u1t:"Order as usual",
  u1d:"Order at a Smoothie Season branch and tell the cashier you’re paying with a gift card.",
  u2t:"Show your card",
@@ -452,7 +469,7 @@ ckb:{dir:'rtl',
  b3d:"کاشێرەکەمان لە کاتی پارەداندا کارتەکە چالاک دەکات، بۆیە دەستبەجێ ئامادەیە بۆ بەکارهێنان.",
  b4t:"بیکە بە دیاری، یان بۆ خۆت هەڵیبگرە",
  b4d:"بیدە بە کەسێکی تایبەت، یان بۆ خۆت هەڵیبگرە و چێژی لێ وەربگرە. هەر کەسێک کارتەکەی پێبێت دەتوانێت بەکاری بهێنێت.",
- usePic:"دوو هاوڕێ لەسەر قەنەفە، یەکێکیان کارتی دیاریی Smoothie Season دەدات بەوی تر", useH:"کارتی دیاریت پێگەیشتووە؟ ئاوا بەکاری بهێنە",
+ pPlay:"لێدانی ڤیدیۆ", pPause:"وەستاندنی ڤیدیۆ", usePic:"دوو هاوڕێ لەسەر قەنەفە، یەکێکیان کارتی دیاریی Smoothie Season دەدات بەوی تر", useH:"کارتی دیاریت پێگەیشتووە؟ ئاوا بەکاری بهێنە",
  u1t:"وەک هەمیشە داوا بکە",
  u1d:"لە یەکێک لە لقەکانی Smoothie Season داوا بکە و بە کاشێرەکە بڵێ کە بە کارتی دیاری پارە دەدەیت.",
  u2t:"کارتەکەت نیشان بدە",
@@ -529,7 +546,7 @@ ar:{dir:'rtl',
  b3d:"يفعّل الكاشير البطاقة عند الدفع، فتصبح جاهزة للاستخدام فوراً.",
  b4t:"أهدِها أو احتفظ بها",
  b4d:"أهدِها لشخص عزيز، أو احتفظ بها ودلّل نفسك. يمكن لمن يحمل البطاقة أن يستخدمها.",
- usePic:"صديقتان على الأريكة، إحداهما تهدي الأخرى بطاقة هدايا Smoothie Season", useH:"وصلتك بطاقة هدايا؟ هكذا تستخدمها",
+ pPlay:"تشغيل الفيديو", pPause:"إيقاف الفيديو مؤقتاً", usePic:"صديقتان على الأريكة، إحداهما تهدي الأخرى بطاقة هدايا Smoothie Season", useH:"وصلتك بطاقة هدايا؟ هكذا تستخدمها",
  u1t:"اطلب كالمعتاد",
  u1d:"اطلب في أحد فروع Smoothie Season وأخبر الكاشير أنك ستدفع ببطاقة الهدايا.",
  u2t:"أظهر بطاقتك",
@@ -600,7 +617,43 @@ function videoId(set, l){
 }
 
 // Fills a video slot when its video exists and hides it when it does not. Returns true when shown.
+const ICON = {
+ play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 4.5h3.2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm7.8 0h3.2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-3.2a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z"/></svg>'
+};
+// The site's own player: one button, tap anywhere to play or pause, nothing else on screen.
+function player(el, file, title){
+ if (el.dataset.id === 'file:' + file) { el._sync(); return true; } // keep a playing video when only the language changes
+ el.dataset.id = 'file:' + file;
+ el.classList.add('player');
+ el.innerHTML = '<video playsinline preload="none" poster="video.jpg" disablepictureinpicture disableremoteplayback></video><button class="pbtn" type="button"></button>';
+ const v = el.firstChild, b = el.lastChild;
+ v.setAttribute('aria-label', title);
+ el._sync = () => {
+  const on = !v.paused && !v.ended, t = T[document.documentElement.lang] || T.en;
+  el.classList.toggle('playing', on);
+  b.innerHTML = on ? ICON.pause : ICON.play;
+  b.setAttribute('aria-label', on ? t.pPause : t.pPlay);
+ };
+ el.onclick = () => {
+  if (!v.getAttribute('src')) { // nothing is downloaded until the first tap; small screens and data-saving phones get the lighter file
+   const big = el.clientWidth * (window.devicePixelRatio || 1) > 1300 && !(navigator.connection && navigator.connection.saveData);
+   v.src = file + (big ? '-1080' : '-720') + '.mp4';
+  }
+  if (v.paused || v.ended) { if (v.readyState < 3) el.classList.add('wait'); const p = v.play(); if (p) p.catch(() => el.classList.remove('wait')); }
+  else v.pause();
+ };
+ ['play','playing','pause','emptied'].forEach(e => v.addEventListener(e, el._sync));
+ v.addEventListener('waiting', () => el.classList.add('wait'));
+ ['playing','pause','canplay','error'].forEach(e => v.addEventListener(e, () => el.classList.remove('wait')));
+ v.addEventListener('ended', () => { v.removeAttribute('src'); v.load(); }); // back to the opening picture, ready to play again
+ v.addEventListener('contextmenu', e => e.preventDefault());
+ el._sync();
+ return true;
+}
 function video(el, id, title){
+ const file = el.id === 'v-main' ? (FILES.main[document.documentElement.lang] || FILES.main.en) : '';
+ if (file) return player(el, file, title);
  const box = el.closest('figure') || el;
  if (el.id !== 'v-main') box.style.display = id ? '' : 'none';
  if (el.dataset.id === id) return !!id; // keep a playing video when only the language of the text changes
