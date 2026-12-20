@@ -12,10 +12,10 @@
             borderRadius: videoBorderRadius + 'px',
           }"
         >
-          <!-- Load screen: the Banzab symbol, drawn on the paper while the
-               film gets ready. The frame and the contour lines are traced and
+          <!-- Load screen, inside the film's frame only: the Banzab symbol,
+               drawn while the film gets ready. The frame and the contour lines are traced and
                inked, and the river runs through them. -->
-          <div class="intro-art" aria-hidden="true">
+          <div ref="introArt" class="intro-art" aria-hidden="true">
             <svg viewBox="0 0 1080 1080" fill="none">
               <defs>
                 <clipPath id="intro-symbol-inside">
@@ -218,19 +218,20 @@ const videoBorderRadius = ref(16);
 const heroTextOffset = ref(0);
 const heroTextOpacity = ref(1);
 
-// The load screen. The page arrives as paper with the Banzab symbol being drawn; when
-// the film can play, it opens from the centre and the header arrives with it.
-// `home-intro` on the page keeps the header back until then (see main.css).
+// The load screen. The page arrives as paper with the Banzab symbol being
+// drawn. The drawing always plays to the end, about a second and a half, and
+// is held for a moment; then the film opens from the centre. If the film is
+// not ready by then, the symbol stays and the river keeps flowing until it is.
+// All of it happens inside the film's own frame; the rest of the page, the
+// header included, is there from the start.
 // If the script never runs, the styles open the film by themselves.
-const INTRO_FIRST_VISIT = 1900; // long enough to see the symbol drawn once
-const INTRO_LATER_VISIT = 700; // later in the same visit, or coming back from another page
-const INTRO_LONGEST = 4000; // never keep a visitor waiting for the film beyond this
+const INTRO_DRAWING = 1300; // how long the drawing takes (the styles below set it)
+const INTRO_HOLD = 250; // the finished symbol stays this long before the film opens
+const INTRO_LONGEST_WAIT = 2500; // after that, never wait longer than this for the film
 const introOpen = ref(false);
 const introDone = ref(false);
-const arrivedFresh = import.meta.client ? useNuxtApp().isHydrating : true;
+const introArt = ref(null);
 const introTimers = [];
-
-useHead(() => ({ htmlAttrs: { class: introOpen.value ? "home-intro-open" : "home-intro" } }));
 
 const openFilm = () => {
   introOpen.value = true;
@@ -252,26 +253,40 @@ onMounted(() => {
     introOpen.value = true;
     introDone.value = true;
   } else {
-    let seenBefore = false;
-    try {
-      seenBefore = sessionStorage.getItem("banzab-intro") === "1";
-      sessionStorage.setItem("banzab-intro", "1");
-    } catch {
-      // Private browsing can refuse storage; the longer version simply plays.
-    }
-    // On a fresh arrival the clock starts when the page did, so time spent
-    // loading counts towards the load screen.
-    const began = arrivedFresh ? 0 : performance.now();
-    const shortest = arrivedFresh && !seenBefore ? INTRO_FIRST_VISIT : INTRO_LATER_VISIT;
-    const after = (ms, run) => introTimers.push(setTimeout(run, Math.max(0, began + ms - performance.now())));
-    const filmReady = () => after(shortest, openFilm);
-    if (video && video.readyState >= 3) filmReady();
+    const later = (ms, run) => introTimers.push(setTimeout(run, ms));
+    let symbolShown = false;
+    let filmReady = false;
+    const openWhenBoth = () => {
+      if (symbolShown && filmReady) openFilm();
+    };
+
+    // Wait for the drawing itself, not for a clock: the drawing starts when
+    // the page first appears, which can be a little after it was requested.
+    // The river's glint never ends, so it is left out.
+    const drawings = (introArt.value?.getAnimations?.({ subtree: true }) || []).filter(
+      (drawing) => drawing.effect?.getComputedTiming().iterations !== Infinity,
+    );
+    const drawn = drawings.length
+      ? Promise.allSettled(drawings.map((drawing) => drawing.finished))
+      : new Promise((resolve) => later(INTRO_DRAWING, resolve));
+    drawn.then(() =>
+      later(INTRO_HOLD, () => {
+        symbolShown = true;
+        openWhenBoth();
+        // The film is slow or will not play here: open on its first frame anyway.
+        later(INTRO_LONGEST_WAIT, openFilm);
+      }),
+    );
+
+    const onFilmReady = () => {
+      filmReady = true;
+      openWhenBoth();
+    };
+    if (video && video.readyState >= 3) onFilmReady();
     else if (video) {
-      video.addEventListener("canplay", filmReady, { once: true });
-      video.addEventListener("playing", filmReady, { once: true });
+      video.addEventListener("canplay", onFilmReady, { once: true });
+      video.addEventListener("playing", onFilmReady, { once: true });
     }
-    // The film is slow or will not play here: open on its first frame anyway.
-    after(INTRO_LONGEST, openFilm);
   }
 
   window.addEventListener("scroll", handleScroll, { passive: true });
@@ -392,6 +407,7 @@ useHead(() => ({
 }
 
 .video-container {
+  background: #f4f1ec; /* the film's frame while the symbol is drawn in it */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -449,7 +465,7 @@ video {
 .intro-frame {
   stroke: #020000;
   stroke-width: 10;
-  animation: intro-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+  animation: intro-draw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.02s forwards;
 }
 
 .intro-contour {
@@ -458,14 +474,14 @@ video {
   stroke: #020000;
   stroke-width: 2.4;
   animation:
-    intro-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 18ms + 0.12s) forwards,
-    intro-ink 0.5s ease calc(var(--i) * 18ms + 0.55s) forwards;
+    intro-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 14ms + 0.08s) forwards,
+    intro-ink 0.4s ease calc(var(--i) * 14ms + 0.48s) forwards;
 }
 
 .intro-river {
   stroke: #508eaa;
   stroke-width: 28.45;
-  animation: intro-draw 1.15s cubic-bezier(0.6, 0, 0.3, 1) 0.4s forwards;
+  animation: intro-draw 0.95s cubic-bezier(0.6, 0, 0.3, 1) 0.3s forwards;
 }
 
 /* A glint that travels down the river: the only thing that moves while waiting. */
@@ -476,7 +492,7 @@ video {
   stroke-linecap: round;
   stroke-dasharray: 0.06 0.94;
   opacity: 0;
-  animation: intro-flow 2.4s linear 1.6s infinite;
+  animation: intro-flow 2.4s linear 1.4s infinite;
 }
 
 .is-open .intro-art {

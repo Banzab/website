@@ -1,7 +1,7 @@
 <template>
   <nav
     :class="[
-      'site-header absolute top-0 left-0 right-0 z-50',
+      'absolute top-0 left-0 right-0 z-50',
       isHomePage ? 'bg-transparent' : 'bg-white border-b border-gray-100',
       rtl && 'script-arabic',
     ]"
