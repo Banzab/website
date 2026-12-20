@@ -40,8 +40,8 @@ export const brandPages = {
     statement: {
       photo: "drinks-on-table",
       alt: "Friends reaching for their drinks across a café table",
-      heading: "We don't deliver.",
-      text: "We would rather you came out, met someone and had your drink the minute it was made.",
+      heading: "Come out for it.",
+      text: "We don't offer delivery. We would rather you met someone and had your drink the minute it was made.",
     },
     cafes: {
       label: "Cafés",
