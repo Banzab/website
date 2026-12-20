@@ -266,6 +266,7 @@ const form = reactive({
   sites: 0, experience: "", website: "",
 });
 const sending = ref(false);
+const { $measure } = useNuxtApp();
 const sent = ref(false);
 const failed = ref(false);
 
@@ -327,6 +328,7 @@ async function submit() {
       },
     });
     sent.value = true;
+    $measure("Enquiry sent", { form: "franchise", language: t.languageName });
   } catch {
     failed.value = true;
   } finally {

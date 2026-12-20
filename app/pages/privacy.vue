@@ -3,7 +3,7 @@
     <PageHeader
       eyebrow="Privacy"
       title="Privacy policy."
-      intro="What this website collects, why, and how to reach us about it. Last updated 17 December 2026."
+      intro="What this website collects, why, and how to reach us about it. Last updated 20 December 2026."
     />
 
     <PageSection
@@ -32,7 +32,7 @@
 import { pageHead } from "~/utils/seo";
 
 // Plain statements of what the site does today. Update this list whenever the
-// site starts collecting anything new (for example visitor statistics).
+// site starts collecting anything new.
 const sections = [
   {
     title: "Who we are.",
@@ -47,6 +47,14 @@ const sections = [
       "When you send a message through the contact form or the franchise enquiry form, we receive what you type: your name, email address, phone number, company, and your message or enquiry details.",
       "If you write to us by email or WhatsApp, we receive your address or number and whatever you send.",
       "We do not ask you to create an account, and this website does not take payments.",
+    ],
+  },
+  {
+    title: "Visitor statistics.",
+    paragraphs: [
+      "We count visits to this website so that we can see which pages are read and how people find us. The counting is done by Vercel, the company that hosts the site.",
+      "It records the page opened, the site or search that led to it, the country, and the kind of device and browser. It also records a few actions, such as sending an enquiry or opening a café in Google Maps.",
+      "It sets no cookies, does not follow you across other websites, and is not used to build a profile of you.",
     ],
   },
   {

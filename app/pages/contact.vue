@@ -368,6 +368,7 @@ const mailLink = computed(
     `mailto:${displayEmail.value}?subject=${encodeURIComponent(form.subject || "Message from banzab.com")}&body=${encodeURIComponent(messageText.value)}`,
 );
 
+const { $measure } = useNuxtApp();
 const submitting = ref(false);
 const submitted = ref(false);
 const failed = ref(false);
@@ -391,6 +392,7 @@ async function submitForm() {
       },
     });
     submitted.value = true;
+    $measure("Enquiry sent", { form: "contact", about: form.type || "not chosen" });
 
     setTimeout(() => {
       Object.keys(form).forEach((key) => {

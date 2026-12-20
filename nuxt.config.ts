@@ -20,7 +20,17 @@ export default defineNuxtConfig({
       // a secret; it is set as GOOGLE_SITE_VERIFICATION in the hosting settings.
       meta: process.env.GOOGLE_SITE_VERIFICATION
         ? [{ name: "google-site-verification", content: process.env.GOOGLE_SITE_VERIFICATION }]
-        : [],
+        : [],      // Visitor statistics (Vercel Web Analytics): page views, where visitors
+      // come from, and the actions recorded in app/plugins/measure.client.js.
+      // It sets no cookies. The first line holds any action recorded before
+      // the script has loaded.
+      script: [
+        {
+          key: "visitor-statistics-queue",
+          innerHTML: "window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };",
+        },
+        { key: "visitor-statistics", src: "/_vercel/insights/script.js", defer: true },
+      ],
     },
   },
   // Smoothie Season gift card page (static file in public/brands/smoothie-season/gift-card/).
