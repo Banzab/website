@@ -18,8 +18,12 @@
     </h1>
     <p
       v-if="intro"
-      class="mt-6 text-base md:text-lg text-gray-500 font-light leading-relaxed"
-      :class="tight ? 'max-w-2xl' : 'max-w-xl'"
+      class="mt-6 font-light leading-relaxed"
+      :class="
+        lead
+          ? 'text-xl md:text-2xl text-gray-900 max-w-3xl'
+          : ['text-base md:text-lg text-gray-500', tight ? 'max-w-2xl' : 'max-w-xl']
+      "
     >
       {{ intro }}
     </p>
@@ -35,5 +39,7 @@ defineProps({
   title: { type: String, default: "" },
   intro: { type: String, default: "" },
   tight: { type: Boolean, default: false },
+  // The introduction set larger and darker, for a page whose title is a logo.
+  lead: { type: Boolean, default: false },
 });
 </script>

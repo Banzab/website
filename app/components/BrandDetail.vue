@@ -15,17 +15,22 @@
 
     <!-- The same opening as every inner page -->
     <PageHeader
-      :eyebrow="page.title ? '' : page.eyebrow || company.category"
+      :eyebrow="page.logo ? '' : page.eyebrow || company.category"
       :title="displayName"
       :intro="page.lead || company.description"
       :tight="Boolean(page.tabs)"
+      :lead="Boolean(page.logo && !page.title)"
     >
       <!-- A brand with its own line of links opens with its logo and a line of its own -->
-      <template v-if="page.logo" #before>
+      <template v-if="page.logo && page.title" #before>
         <img :src="page.logo" alt="" width="640" height="165" class="block w-[250px] h-auto mb-8 md:mb-9" />
       </template>
       <template v-if="page.title" #title>
         <span class="sr-only">{{ displayName }}: </span>{{ page.title }}
+      </template>
+      <!-- With no line of its own, the logo is the title -->
+      <template v-else-if="page.logo" #title>
+        <img :src="page.logo" :alt="displayName" width="640" height="165" class="block w-[250px] md:w-[320px] h-auto" />
       </template>
       <template v-if="company.instagramUrl && !page.tabs" #default>
         <a

@@ -12,9 +12,9 @@ import { brandPageTranslations } from "~/locales/brandPages";
 export const brandPages = {
   "smoothie-season": {
     eyebrow: "Smoothies, coffee & shakes",
-    // The page opens with the brand's logo, then this line as its title.
+    // The page opens with the brand's logo as its title, then the lead in larger type.
+    // Add `title: "…"` here (and in locales/brandPages.js) to put a line of words under the logo.
     logo: "/photos/brands/smoothie-season/logo-black.png",
-    title: "Come out for it.",
     tabs: {
       overview: "Overview",
       menu: "Menu",
@@ -60,7 +60,7 @@ export const brandPages = {
     statement: {
       photo: "drinks-on-table",
       alt: "Friends reaching for their drinks across a café table",
-      heading: "Better in person.",
+      heading: "Come out for it.",
       text: "We don't offer delivery. We would rather you met someone and had your drink the minute it was made.",
     },
     cafes: {
