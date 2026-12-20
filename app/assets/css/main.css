@@ -45,6 +45,41 @@ html {
   }
 }
 
+/* Home page load screen: the header stays back while the hill is drawn, then
+   arrives with the film (see pages/index.vue). The first rule brings it in by
+   itself after a few seconds, in case the script never runs. */
+html.home-intro .site-header {
+  opacity: 0;
+  animation: site-header-late 0.7s ease 4.9s forwards;
+}
+
+html.home-intro-open .site-header {
+  animation: site-header-in 0.7s ease 0.45s both;
+}
+
+@keyframes site-header-late {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes site-header-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.home-intro .site-header,
+  html.home-intro-open .site-header {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 /* One look for every form field and its label. */
 .form-label {
   display: block;
