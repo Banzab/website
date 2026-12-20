@@ -2,52 +2,51 @@
   <div>
     <!-- Hero Video Section - Fixed Background -->
     <div class="hero-wrapper">
-      <section class="hero-section">
+      <section class="hero-section" :class="{ 'is-open': introOpen, 'is-done': introDone }">
+        <!-- Load screen, over the film's place only: the Banzab symbol,
+             drawn while the film gets ready. The frame and the contour lines are traced and
+             inked, and the river runs through them. -->
+        <div ref="introArt" class="intro-art" aria-hidden="true">
+          <svg viewBox="0 0 1080 1080" fill="none">
+            <defs>
+              <clipPath id="intro-symbol-inside">
+                <rect
+                  :x="INTRO_SYMBOL.clip.x"
+                  :y="INTRO_SYMBOL.clip.y"
+                  :width="INTRO_SYMBOL.clip.size"
+                  :height="INTRO_SYMBOL.clip.size"
+                  :rx="INTRO_SYMBOL.clip.radius"
+                  :ry="INTRO_SYMBOL.clip.radius"
+                  :transform="INTRO_SYMBOL.clip.transform"
+                />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#intro-symbol-inside)">
+              <path
+                v-for="(contour, index) in INTRO_SYMBOL.contours"
+                :key="index"
+                class="intro-contour"
+                :d="contour"
+                pathLength="1"
+                :style="{ '--i': index }"
+              />
+              <path class="intro-river" :d="INTRO_SYMBOL.river" pathLength="1" />
+              <path class="intro-river-flow" :d="INTRO_SYMBOL.river" pathLength="1" />
+            </g>
+            <path class="intro-frame" :d="INTRO_SYMBOL.frame" pathLength="1" />
+          </svg>
+        </div>
+
+        <!-- The film's frame opens from the centre once the film can play. -->
         <div
           class="video-container"
-          :class="{ 'is-open': introOpen, 'is-done': introDone }"
           :style="{
             width: videoWidth + '%',
             height: videoHeight + '%',
             borderRadius: videoBorderRadius + 'px',
           }"
+          @animationend="onFilmShown"
         >
-          <!-- Load screen, inside the film's frame only: the Banzab symbol,
-               drawn while the film gets ready. The frame and the contour lines are traced and
-               inked, and the river runs through them. -->
-          <div ref="introArt" class="intro-art" aria-hidden="true">
-            <svg viewBox="0 0 1080 1080" fill="none">
-              <defs>
-                <clipPath id="intro-symbol-inside">
-                  <rect
-                    :x="INTRO_SYMBOL.clip.x"
-                    :y="INTRO_SYMBOL.clip.y"
-                    :width="INTRO_SYMBOL.clip.size"
-                    :height="INTRO_SYMBOL.clip.size"
-                    :rx="INTRO_SYMBOL.clip.radius"
-                    :ry="INTRO_SYMBOL.clip.radius"
-                    :transform="INTRO_SYMBOL.clip.transform"
-                  />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#intro-symbol-inside)">
-                <path
-                  v-for="(contour, index) in INTRO_SYMBOL.contours"
-                  :key="index"
-                  class="intro-contour"
-                  :d="contour"
-                  pathLength="1"
-                  :style="{ '--i': index }"
-                />
-                <path class="intro-river" :d="INTRO_SYMBOL.river" pathLength="1" />
-                <path class="intro-river-flow" :d="INTRO_SYMBOL.river" pathLength="1" />
-              </g>
-              <path class="intro-frame" :d="INTRO_SYMBOL.frame" pathLength="1" />
-            </svg>
-          </div>
-
-          <!-- The film opens from the summit outwards once it can play. -->
-          <div class="hero-film" @animationend="onFilmShown">
           <video
             ref="videoRef"
             autoplay
@@ -130,7 +129,6 @@
                 </div>
               </div>
             </div>
-          </div>
           </div>
         </div>
       </section>
@@ -219,14 +217,14 @@ const heroTextOffset = ref(0);
 const heroTextOpacity = ref(1);
 
 // The load screen. The page arrives as paper with the Banzab symbol being
-// drawn. The drawing always plays to the end, about a second and a half, and
+// drawn. The drawing always plays to the end, a little over a second, and
 // is held for a moment; then the film opens from the centre. If the film is
 // not ready by then, the symbol stays and the river keeps flowing until it is.
 // All of it happens inside the film's own frame; the rest of the page, the
 // header included, is there from the start.
 // If the script never runs, the styles open the film by themselves.
-const INTRO_DRAWING = 1300; // how long the drawing takes (the styles below set it)
-const INTRO_HOLD = 250; // the finished symbol stays this long before the film opens
+const INTRO_DRAWING = 1100; // how long the drawing takes (the styles below set it)
+const INTRO_HOLD = 180; // the finished symbol stays this long before the film opens
 const INTRO_LONGEST_WAIT = 2500; // after that, never wait longer than this for the film
 const introOpen = ref(false);
 const introDone = ref(false);
@@ -406,8 +404,14 @@ useHead(() => ({
   z-index: 1;
 }
 
+/* The film's frame is a closed iris until the film is ready, so the page's
+   white paper shows in its place while the symbol is drawn. The "-late"
+   versions run by themselves after a few seconds, in case the script that
+   opens the film never runs. */
 .video-container {
-  background: #f4f1ec; /* the film's frame while the symbol is drawn in it */
+  visibility: hidden;
+  clip-path: circle(0% at 50% 50%);
+  animation: intro-iris-late 1.2s cubic-bezier(0.76, 0, 0.24, 1) 4.5s forwards;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -446,14 +450,14 @@ video {
     opacity 0.8s ease 0.3s;
 }
 
-/* A box in the middle of the film's frame; the symbol is fitted and centred
+/* A box in the middle of the film's place; the symbol is fitted and centred
    inside it, so it sits exactly where the film will open. */
 .intro-art svg {
   position: absolute;
-  top: 20%;
-  left: 12%;
-  width: 76%;
-  height: 60%;
+  top: 26%;
+  left: 15%;
+  width: 70%;
+  height: 48%;
   overflow: visible;
 }
 
@@ -465,7 +469,7 @@ video {
 .intro-frame {
   stroke: #020000;
   stroke-width: 10;
-  animation: intro-draw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.02s forwards;
+  animation: intro-draw 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.02s forwards;
 }
 
 .intro-contour {
@@ -474,14 +478,14 @@ video {
   stroke: #020000;
   stroke-width: 2.4;
   animation:
-    intro-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 14ms + 0.08s) forwards,
-    intro-ink 0.4s ease calc(var(--i) * 14ms + 0.48s) forwards;
+    intro-draw 0.55s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 11ms + 0.05s) forwards,
+    intro-ink 0.35s ease calc(var(--i) * 11ms + 0.4s) forwards;
 }
 
 .intro-river {
   stroke: #508eaa;
   stroke-width: 28.45;
-  animation: intro-draw 0.95s cubic-bezier(0.6, 0, 0.3, 1) 0.3s forwards;
+  animation: intro-draw 0.8s cubic-bezier(0.6, 0, 0.3, 1) 0.22s forwards;
 }
 
 /* A glint that travels down the river: the only thing that moves while waiting. */
@@ -492,7 +496,7 @@ video {
   stroke-linecap: round;
   stroke-dasharray: 0.06 0.94;
   opacity: 0;
-  animation: intro-flow 2.4s linear 1.4s infinite;
+  animation: intro-flow 2.4s linear 1.15s infinite;
 }
 
 .is-open .intro-art {
@@ -500,33 +504,22 @@ video {
   opacity: 0;
 }
 
-/* The film, the shade over it and the words: hidden behind a closed iris
-   until the film is ready. The "-late" versions run by themselves after a
-   few seconds, in case the script that opens the film never runs. */
-.hero-film {
-  position: absolute;
-  inset: 0;
-  visibility: hidden; /* a closed iris alone can leave a hairline at the edges */
-  clip-path: circle(0% at 50% 50%);
-  animation: intro-iris-late 1.2s cubic-bezier(0.76, 0, 0.24, 1) 4.5s forwards;
-}
-
-.is-open .hero-film {
+.is-open .video-container {
   animation: intro-iris 1.2s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
 
-.is-done .hero-film {
+.is-done .video-container {
   visibility: visible;
   clip-path: none;
   animation: none;
 }
 
-.hero-film video {
+.video-container video {
   transform: scale(1.14);
   animation: intro-settle-late 2s cubic-bezier(0.22, 1, 0.36, 1) 4.5s forwards;
 }
 
-.is-open .hero-film video {
+.is-open .video-container video {
   animation: intro-settle 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -618,8 +611,8 @@ video {
     display: none;
   }
 
-  .hero-film,
-  .hero-film video,
+  .video-container,
+  .video-container video,
   .hero-entrance {
     visibility: visible;
     clip-path: none;
