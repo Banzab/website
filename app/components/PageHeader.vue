@@ -1,9 +1,11 @@
 <template>
   <!-- The same opening for every inner page: small label, large title, one short introduction. -->
-  <div class="max-w-6xl mx-auto px-6 md:px-8 mb-10 md:mb-14">
+  <div class="max-w-6xl mx-auto px-6 md:px-8" :class="tight ? 'mb-8 md:mb-10' : 'mb-10 md:mb-14'">
+    <slot name="before" />
     <h1>
       <span
         v-if="eyebrow"
+        data-label
         class="block text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-5"
       >
         {{ eyebrow }}
@@ -16,7 +18,8 @@
     </h1>
     <p
       v-if="intro"
-      class="mt-6 text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-xl"
+      class="mt-6 text-base md:text-lg text-gray-500 font-light leading-relaxed"
+      :class="tight ? 'max-w-2xl' : 'max-w-xl'"
     >
       {{ intro }}
     </p>
@@ -31,5 +34,6 @@ defineProps({
   eyebrow: { type: String, default: "" },
   title: { type: String, default: "" },
   intro: { type: String, default: "" },
+  tight: { type: Boolean, default: false },
 });
 </script>

@@ -12,11 +12,29 @@ import { brandPageTranslations } from "~/locales/brandPages";
 export const brandPages = {
   "smoothie-season": {
     eyebrow: "Smoothies, coffee & shakes",
-    lead: "A café brand from Erbil. We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
+    // The page opens with the brand's logo, then this line as its title.
+    logo: "/photos/brands/smoothie-season/logo-black.png",
+    title: "A café brand from Erbil.",
+    tabs: {
+      overview: "Overview",
+      menu: "Menu",
+      branches: "Branches",
+      gift: "Gift cards",
+      franchise: "Franchise",
+      instagram: "Instagram",
+    },
+    gift: {
+      label: "Gift cards",
+      heading: "Three cards for every kind of thank-you.",
+      text: "Choose 30,000, 50,000 or 100,000 IQD at the counter of a Smoothie Season branch.",
+      link: "How gift cards work",
+      alt: "Smoothie Season gift card,",
+    },
+    lead: "We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
     facts: [
       { label: "Founded", value: "2019" },
       { label: "Home", value: "Erbil, Iraq" },
-      { label: "Cafés", value: "12 open or under construction" },
+      { label: "Branches", value: "12 open or under construction" },
       { label: "On the menu", value: "Smoothies, coffee, matcha, shakes" },
     ],
     hero: {
@@ -46,9 +64,9 @@ export const brandPages = {
       text: "We don't offer delivery. We would rather you met someone and had your drink the minute it was made.",
     },
     cafes: {
-      label: "Cafés",
-      heading: "Seven cafés in Erbil.",
-      text: "Each name opens the café in Google Maps.",
+      label: "Branches",
+      heading: "Seven branches in Erbil.",
+      text: "Each name opens the branch in Google Maps.",
       photo: "kiosk-dusk",
       photoAlt: "The Smoothie Season kiosk at 32 Park in Erbil at dusk",
       open: [

@@ -7,6 +7,7 @@
       <div class="lg:col-span-4">
         <p
           v-if="label"
+          data-label
           class="text-xs uppercase tracking-[0.15em] text-gray-400 font-medium mb-4"
         >
           {{ label }}

@@ -6,11 +6,19 @@ const SITE = "https://www.banzab.com";
 const SANITY_QUERY_URL =
   "https://phie67rt.apicdn.sanity.io/v2024-01-01/data/query/production";
 
-const fixedPages = ["/privacy", "/brands/smoothie-season/gift-card/"];
+const fixedPages = ["/privacy"];
 
 // Pages published in English, Kurdish and Arabic. Each version lists the
 // others, so search engines show the right one to each reader.
-const translatedPages = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
+const translatedPages = [
+  "/",
+  "/brands",
+  "/franchising",
+  "/newsroom",
+  "/about",
+  "/contact",
+  "/brands/smoothie-season/gift-card",
+];
 // Brands whose own page is also published in Kurdish and Arabic
 // (the same list as TRANSLATED_BRANDS in app/utils/locales.js).
 const translatedBrands = ["smoothie-season", "gravaa", "pyarra"];

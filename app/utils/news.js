@@ -135,7 +135,8 @@ function piecesFrom(line) {
 // A link to a page of this site, pointed at the same page in the reader's language.
 // Pages that stand on their own and pick their language from the end of the
 // address (#ckb, #ar) instead of living under /ku and /ar.
-const OWN_LANGUAGE_PAGES = ["/brands/smoothie-season/gift-card/"];
+// None at present: the gift card page now lives under /ku and /ar like the rest.
+const OWN_LANGUAGE_PAGES = [];
 
 function localizedHref(href, code) {
   if (typeof href !== "string" || !href.startsWith(`${SITE_URL}/`)) return href;

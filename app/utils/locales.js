@@ -15,7 +15,15 @@ export const LOCALES = [
 // product pages, the privacy notice) shows its English text under /ku and /ar.
 // A news post counts as translated in a language once it has an entry in
 // app/locales/news.js.
-export const TRANSLATED_PATHS = ["/", "/brands", "/franchising", "/newsroom", "/about", "/contact"];
+export const TRANSLATED_PATHS = [
+  "/",
+  "/brands",
+  "/franchising",
+  "/newsroom",
+  "/about",
+  "/contact",
+  "/brands/smoothie-season/gift-card",
+];
 
 // Brands whose own page (/brands/<brand>) has Kurdish and Arabic words in
 // app/locales/brandPages.js.
