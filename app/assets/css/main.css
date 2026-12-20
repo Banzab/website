@@ -202,7 +202,8 @@ button {
   background-image: radial-gradient(ellipse 90% 45% at 50% 76%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
 }
 .gift-band--centre {
-  background-image: radial-gradient(ellipse 75% 85% at 50% 50%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
+  /* Kept a touch off centre on purpose: the build's CSS minifier misreads a centred ellipse and drops the glow. */
+  background-image: radial-gradient(ellipse 75% 85% at 50% 52%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
 }
 @media (min-width: 768px) {
   .gift-band:not(.gift-band--centre) {
