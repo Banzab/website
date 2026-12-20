@@ -14,7 +14,7 @@ export const brandPages = {
     eyebrow: "Smoothies, coffee & shakes",
     // The page opens with the brand's logo, then this line as its title.
     logo: "/photos/brands/smoothie-season/logo-black.png",
-    title: "Smoothies first.",
+    title: "Come out for it.",
     tabs: {
       overview: "Overview",
       menu: "Menu",
@@ -60,7 +60,7 @@ export const brandPages = {
     statement: {
       photo: "drinks-on-table",
       alt: "Friends reaching for their drinks across a café table",
-      heading: "Come out for it.",
+      heading: "Better in person.",
       text: "We don't offer delivery. We would rather you met someone and had your drink the minute it was made.",
     },
     cafes: {
@@ -83,7 +83,7 @@ export const brandPages = {
     menu: {
       label: "Menu",
       heading: "What we serve.",
-      text: "Smoothies, and everything that goes with them. Choose a range to see what is in it.",
+      text: "Smoothies first, then everything that goes with them. Choose a range to see what is in it.",
       // One entry per range, by its address. `cutout` is a drink on a clear
       // background (menu-<address>.webp) set on the range's own colour; `photo`
       // is a wide photo. A range without an entry keeps a plain card.
