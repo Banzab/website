@@ -194,3 +194,21 @@ button {
   margin-inline-end: 9px;
   vertical-align: 1px;
 }
+
+/* The gift card band: the deep green of the cards' own back, with a soft
+   lighter patch behind the cards so they stand off it. */
+.gift-band {
+  background-color: #173f36;
+  background-image: radial-gradient(ellipse 90% 45% at 50% 76%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
+}
+.gift-band--centre {
+  background-image: radial-gradient(ellipse 75% 85% at 50% 50%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
+}
+@media (min-width: 768px) {
+  .gift-band:not(.gift-band--centre) {
+    background-image: radial-gradient(ellipse 55% 90% at 70% 50%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
+  }
+  [dir="rtl"] .gift-band:not(.gift-band--centre) {
+    background-image: radial-gradient(ellipse 55% 90% at 30% 50%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
+  }
+}

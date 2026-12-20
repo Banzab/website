@@ -44,7 +44,7 @@
 
     <!-- Part 1: buying a card, with the three real cards -->
     <PageSection anchor="buy" :label="t.k1" :title="t.buyH">
-      <div class="bg-gray-900 rounded-2xl md:rounded-3xl px-6 py-8 md:px-12 md:py-12 mb-10 md:mb-12">
+      <div class="gift-band gift-band--centre rounded-2xl md:rounded-3xl px-6 py-8 md:px-12 md:py-12 mb-10 md:mb-12">
         <GiftCardFan :label="brand.gift?.alt" />
       </div>
       <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">

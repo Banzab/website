@@ -43,7 +43,7 @@ const cards = [
   width: 58%;
   height: auto;
   border-radius: 4.2% / 6.6%;
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 22px 44px rgba(4, 20, 15, 0.45);
 }
 .c0 { left: 41%; top: 2%; transform: rotate(5deg); }
 .c1 { left: 21%; top: 21%; transform: rotate(-1deg); }

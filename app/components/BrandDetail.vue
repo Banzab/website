@@ -356,12 +356,12 @@
     <!-- Gift cards: the three real cards on the one dark band of the page -->
     <div v-if="page.gift" class="max-w-6xl mx-auto px-6 md:px-8 mb-14 md:mb-20">
       <div
-        class="bg-gray-900 text-[#F4F4F4] rounded-2xl md:rounded-3xl p-7 md:p-14 grid grid-cols-1 md:grid-cols-[4fr_7fr] gap-8 md:gap-12 items-center"
+        class="gift-band text-[#F4F4F4] rounded-2xl md:rounded-3xl p-7 md:p-14 grid grid-cols-1 md:grid-cols-[4fr_7fr] gap-8 md:gap-12 items-center"
       >
         <div class="flex flex-col items-start gap-4 md:gap-5">
           <p data-label class="text-xs uppercase tracking-[0.15em] font-medium">{{ page.gift.label }}</p>
           <h2 class="text-3xl md:text-4xl font-light tracking-tight leading-tight">{{ page.gift.heading }}</h2>
-          <p class="text-base text-[#c9c9c4] font-light leading-relaxed">{{ page.gift.text }}</p>
+          <p class="text-base text-[#d6e2da] font-light leading-relaxed">{{ page.gift.text }}</p>
           <NuxtLink
             :to="$lp(`/brands/${brandSlug}/gift-card`)"
             class="inline-flex items-center h-11 px-6 mt-1 rounded-full bg-[#7FC56D] text-gray-900 text-sm font-medium hover:brightness-95 transition"
