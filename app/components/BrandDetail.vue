@@ -171,11 +171,9 @@
     <!-- Photos -->
     <div v-if="page.gallery" class="max-w-6xl mx-auto px-6 md:px-8">
       <div class="border-t border-gray-200 py-14 md:py-20 grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
-        <picture>
+        <picture v-for="item in page.gallery" :key="item.photo">
           <source type="image/webp" :srcset="photoWebp(item.photo)" sizes="(min-width: 1152px) 352px, (min-width: 768px) 32vw, 48vw" />
           <img
-          v-for="item in page.gallery"
-          :key="item.photo"
           v-bind="photo(item.photo)"
           sizes="(min-width: 1152px) 352px, (min-width: 768px) 32vw, 48vw"
           width="1280"
