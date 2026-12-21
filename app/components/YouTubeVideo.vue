@@ -207,6 +207,25 @@ watch(() => props.id, reset);
 </script>
 
 <style scoped>
+/* A smaller button than on the short how-to videos: this one sits over a film's opening picture. */
+.site-video-button {
+  width: 60px;
+  height: 60px;
+}
+.site-video-button svg {
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 560px) {
+  .site-video-button {
+    width: 52px;
+    height: 52px;
+  }
+  .site-video-button svg {
+    width: 21px;
+    height: 21px;
+  }
+}
 .youtube-video-cover {
   transition: opacity 0.3s ease;
 }
