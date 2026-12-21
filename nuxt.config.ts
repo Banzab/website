@@ -6,6 +6,8 @@ export default defineNuxtConfig({
       { name: "Poppins", provider: "google", weights: [300, 400, 500] },
       // Arabic and Kurdish text (the same typeface as the gift card page)
       { name: "Vazirmatn", provider: "google", weights: [300, 400, 500] },
+      // Kurdish text. Its file is in public/fonts and declared in main.css.
+      { name: "Noto Kufi Arabic", provider: "none" },
     ],
   },
   runtimeConfig: {
@@ -42,6 +44,10 @@ export default defineNuxtConfig({
     // showing it. A photo replaced under the same name can take a day to change.
     "/photos/**": {
       headers: { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" },
+    },
+    // The file name carries the font's version, so it can be kept for a year.
+    "/fonts/**": {
+      headers: { "cache-control": "public, max-age=31536000, immutable" },
     },
     "/topo.svg": {
       headers: { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" },
