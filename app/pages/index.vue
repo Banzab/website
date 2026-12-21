@@ -454,10 +454,11 @@ video {
    inside it, so it sits exactly where the film will open. */
 .intro-art svg {
   position: absolute;
-  top: 26%;
-  left: 15%;
-  width: 70%;
-  height: 48%;
+  /* 30% smaller than first drawn, still centred in the frame */
+  top: 33.2%;
+  left: 25.5%;
+  width: 49%;
+  height: 33.6%;
   overflow: visible;
 }
 
