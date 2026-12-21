@@ -9,7 +9,7 @@
   >
     <div :class="containerClass">
       <div
-        class="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center h-16 md:h-[72px]"
+        class="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] gap-x-4 lg:gap-x-6 items-center h-16 md:h-[72px]"
       >
         <!-- Logo -->
         <div class="justify-self-start">
