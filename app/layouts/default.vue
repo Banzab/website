@@ -39,15 +39,15 @@ const chrome = text("chrome");
 const isHomePage = computed(() => barePath.value === "/");
 
 // The page's language and reading direction, for browsers and search engines.
-// Kurdish pages also ask for their font early, so the text does not change
-// shape a moment after the page appears.
+// Kurdish and Arabic pages also ask for their font early, so the text does not
+// change shape a moment after the page appears.
 useHead(() => ({
   htmlAttrs: { lang: locale.value.hreflang, dir: locale.value.dir },
   link:
-    locale.value.code === "ckb"
+    locale.value.dir === "rtl"
       ? [
           {
-            key: "kurdish-font",
+            key: "arabic-script-font",
             rel: "preload",
             as: "font",
             type: "font/woff2",

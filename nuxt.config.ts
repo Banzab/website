@@ -4,9 +4,8 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       { name: "Poppins", provider: "google", weights: [300, 400, 500] },
-      // Arabic and Kurdish text (the same typeface as the gift card page)
-      { name: "Vazirmatn", provider: "google", weights: [300, 400, 500] },
-      // Kurdish text. Its file is in public/fonts and declared in main.css.
+      // Arabic and Kurdish text. Its file is in public/fonts and declared in
+      // main.css, so the font tool is told to leave it alone.
       { name: "Noto Kufi Arabic", provider: "none" },
     ],
   },

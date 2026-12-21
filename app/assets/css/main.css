@@ -74,15 +74,12 @@ html {
 }
 
 /* Arabic and Kurdish pages. Their letters join, so the spacing between letters
-   used for Latin headings and labels is switched off, and lines get more room. */
-.script-arabic {
-  /* Poppins has no Arabic letters, so it draws only the Latin words and the
-     numbers (as on the rest of the site) and Vazirmatn draws everything else. */
-  font-family: "Poppins", "Vazirmatn", Tahoma, sans-serif;
-}
-/* Kurdish pages use Noto Kufi Arabic (SIL Open Font License; the licence text
-   sits beside the file in /fonts). Arabic pages keep Vazirmatn. The file is
-   served from this site and only fetched by pages that show Kurdish text. */
+   used for Latin headings and labels is switched off, and lines get more room.
+
+   Both languages are set in Noto Kufi Arabic (SIL Open Font License; the
+   licence text sits beside the file in /fonts). The file is served from this
+   site, holds only Arabic-script letters, and is fetched only by pages that
+   show them. */
 @font-face {
   font-family: "Noto Kufi Arabic";
   src: url("/fonts/noto-kufi-arabic-5.3.1.woff2") format("woff2");
@@ -92,14 +89,12 @@ html {
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
     U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
-.script-arabic:lang(ckb) {
-  font-family: "Poppins", "Noto Kufi Arabic", Tahoma, sans-serif;
-}
-/* Its letters are drawn larger than Vazirmatn's, so small Kurdish text keeps
-   the normal size instead of the step up given to Arabic further down. */
-.script-arabic:lang(ckb) .text-sm,
-.script-arabic:lang(ckb) .form-input {
-  font-size: 0.875rem;
+.script-arabic {
+  /* Keep the Arabic-script font FIRST. It has no Latin letters or numbers, so
+     those pass on to Poppins as on the rest of the site. With Poppins first,
+     the site's font tool slips an Arial stand-in in after it, and Arial then
+     draws every Arabic and Kurdish letter, so the real font never shows. */
+  font-family: "Noto Kufi Arabic", "Poppins", Tahoma, sans-serif;
 }
 .script-arabic,
 .script-arabic * {
@@ -113,14 +108,10 @@ html {
 .script-arabic summary {
   line-height: 1.5;
 }
-/* Arabic script reads smaller than Latin at the same size. */
+/* The smallest Arabic-script text is set one step larger, to stay readable. */
 .script-arabic .text-xs,
 .script-arabic .form-label {
   font-size: 0.8125rem;
-}
-.script-arabic .text-sm,
-.script-arabic .form-input {
-  font-size: 0.9375rem;
 }
 
 /* Lenis Smooth Scroll Styles */
