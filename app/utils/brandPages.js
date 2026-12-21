@@ -12,9 +12,11 @@ import { brandPageTranslations } from "~/locales/brandPages";
 export const brandPages = {
   "smoothie-season": {
     eyebrow: "Smoothies, coffee & shakes",
-    // The page opens with the brand's logo as its title, then the lead in larger type.
-    // Add `title: "…"` here (and in locales/brandPages.js) to put a line of words under the logo.
+    // The page opens with the brand's logo, then its title (also in
+    // locales/brandPages.js). An optional `titleNote` adds a second line in grey.
+    // Without `title` the logo itself is the title and the lead is set larger.
     logo: "/photos/brands/smoothie-season/logo-black.png",
+    title: "Made when you order it.",
     tabs: {
       overview: "Overview",
       menu: "Menu",
@@ -30,7 +32,7 @@ export const brandPages = {
       link: "How gift cards work",
       alt: "Smoothie Season gift card,",
     },
-    lead: "A café brand from Erbil. We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés. Every drink is made when you order it.",
+    lead: "A café brand from Erbil. We started with smoothies in 2019 and added coffee, matcha, protein shakes and frappés.",
     facts: [
       { label: "Founded", value: "2019" },
       { label: "Home", value: "Erbil, Iraq" },

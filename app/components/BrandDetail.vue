@@ -20,6 +20,7 @@
       :intro="page.lead || company.description"
       :tight="Boolean(page.tabs)"
       :lead="Boolean(page.logo && !page.title)"
+      :small="Boolean(page.logo && page.title)"
     >
       <!-- A brand with its own line of links opens with its logo and a line of its own -->
       <template v-if="page.logo && page.title" #before>
@@ -27,6 +28,7 @@
       </template>
       <template v-if="page.title" #title>
         <span class="sr-only">{{ displayName }}: </span>{{ page.title }}
+        <span v-if="page.titleNote" class="block text-gray-400">{{ page.titleNote }}</span>
       </template>
       <!-- With no line of its own, the logo is the title -->
       <template v-else-if="page.logo" #title>

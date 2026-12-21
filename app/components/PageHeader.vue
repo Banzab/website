@@ -11,7 +11,12 @@
         {{ eyebrow }}
       </span>
       <span
-        class="block text-4xl md:text-5xl lg:text-7xl font-light text-gray-900 tracking-tight leading-[1.05]"
+        class="block font-light text-gray-900 tracking-tight"
+        :class="
+          small
+            ? 'text-3xl md:text-4xl lg:text-5xl leading-[1.15] text-balance'
+            : 'text-4xl md:text-5xl lg:text-7xl leading-[1.05]'
+        "
       >
         <slot name="title">{{ title }}</slot>
       </span>
@@ -39,6 +44,8 @@ defineProps({
   title: { type: String, default: "" },
   intro: { type: String, default: "" },
   tight: { type: Boolean, default: false },
+  // A smaller title, for a page that opens with a logo above it.
+  small: { type: Boolean, default: false },
   // The introduction set larger and darker, for a page whose title is a logo.
   lead: { type: Boolean, default: false },
 });

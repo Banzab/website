@@ -226,7 +226,12 @@ button {
   }
 }
 
-/* A <picture> only chooses the file; the photo inside it is laid out as if the wrapper were not there. */
+/* A <picture> only chooses the file; the photo inside it is laid out as if the wrapper were not there.
+   Its <source> lines must take no room of their own: without the second rule each one
+   fills a place in a grid of photos, and the photos land in every other place. */
 picture {
   display: contents;
+}
+picture > source {
+  display: none;
 }
