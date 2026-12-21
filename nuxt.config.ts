@@ -36,6 +36,16 @@ export default defineNuxtConfig({
   // Smoothie Season gift card page (static file in public/brands/smoothie-season/gift-card/).
   // The printed gift card QR codes open /gift-card, so send them to the page.
   routeRules: {
+    // Photos are kept by the visitor's browser for a day and shown at once from
+    // there, then checked in the background for up to a week. Without this the
+    // browser asked the server about every photo on every page view before
+    // showing it. A photo replaced under the same name can take a day to change.
+    "/photos/**": {
+      headers: { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" },
+    },
+    "/topo.svg": {
+      headers: { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" },
+    },
     "/gift-card": {
       redirect: { to: "/brands/smoothie-season/gift-card/", statusCode: 302 },
     },

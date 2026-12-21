@@ -246,14 +246,28 @@ export const brandPages = {
   },
 };
 
-// Addresses of one brand photo, small and large, for a tile or the wide photo.
-export function brandPhoto(brandSlug, name, shape = "tile") {
-  const [small, large] = shape === "wide" ? [1100, 2000] : [640, 1280];
+// Addresses of one brand photo in three sizes, for a tile or the wide photo.
+// Every size also exists as WebP, which is smaller; browsers that read WebP
+// take it from the <source> beside the picture.
+const PHOTO_SIZES = { wide: [1100, 1500, 2000], tile: [640, 960, 1280] };
+
+function photoSet(brandSlug, name, shape, extension) {
   const base = `/photos/brands/${brandSlug}/${name}`;
+  return (PHOTO_SIZES[shape] || PHOTO_SIZES.tile)
+    .map((size) => `${base}-${size}.${extension} ${size}w`)
+    .join(", ");
+}
+
+export function brandPhoto(brandSlug, name, shape = "tile") {
+  const sizes = PHOTO_SIZES[shape] || PHOTO_SIZES.tile;
   return {
-    src: `${base}-${large}.jpg`,
-    srcset: `${base}-${small}.jpg ${small}w, ${base}-${large}.jpg ${large}w`,
+    src: `/photos/brands/${brandSlug}/${name}-${sizes[sizes.length - 1]}.jpg`,
+    srcset: photoSet(brandSlug, name, shape, "jpg"),
   };
+}
+
+export function brandPhotoWebp(brandSlug, name, shape = "tile") {
+  return photoSet(brandSlug, name, shape, "webp");
 }
 
 // Lays translated words over the English page: same shape, text only. Photos,

@@ -213,3 +213,8 @@ button {
     background-image: radial-gradient(ellipse 55% 90% at 30% 50%, rgba(127, 197, 109, 0.26), rgba(127, 197, 109, 0) 70%);
   }
 }
+
+/* A <picture> only chooses the file; the photo inside it is laid out as if the wrapper were not there. */
+picture {
+  display: contents;
+}

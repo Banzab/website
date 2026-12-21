@@ -59,7 +59,9 @@
 
     <!-- Wide photo -->
     <div v-if="page.hero" class="max-w-6xl mx-auto px-6 md:px-8">
-      <img
+      <picture>
+        <source type="image/webp" :srcset="photoWebp(page.hero.photo, 'wide')" sizes="(min-width: 1152px) 1088px, 100vw" />
+        <img
         v-bind="photo(page.hero.photo, 'wide')"
         sizes="(min-width: 1152px) 1088px, 100vw"
         width="2000"
@@ -67,7 +69,8 @@
         fetchpriority="high"
         :alt="page.hero.alt"
         class="w-full aspect-[3/2] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
-      />
+        />
+      </picture>
     </div>
 
     <!-- Facts -->
@@ -105,7 +108,9 @@
           class="group block"
         >
           <div class="overflow-hidden rounded-2xl bg-gray-100">
-            <img
+            <picture>
+              <source type="image/webp" :srcset="photoWebp(range.photo)" sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 100vw" />
+              <img
               v-bind="photo(range.photo)"
               sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 100vw"
               width="1280"
@@ -114,7 +119,8 @@
               :alt="range.alt"
               class="w-full aspect-[4/5] object-cover transition-transform duration-700"
               :class="range.linked ? 'group-hover:scale-[1.03]' : ''"
-            />
+              />
+            </picture>
           </div>
           <div class="mt-4 flex items-start justify-between gap-4">
             <div>
@@ -165,7 +171,9 @@
     <!-- Photos -->
     <div v-if="page.gallery" class="max-w-6xl mx-auto px-6 md:px-8">
       <div class="border-t border-gray-200 py-14 md:py-20 grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
-        <img
+        <picture>
+          <source type="image/webp" :srcset="photoWebp(item.photo)" sizes="(min-width: 1152px) 352px, (min-width: 768px) 32vw, 48vw" />
+          <img
           v-for="item in page.gallery"
           :key="item.photo"
           v-bind="photo(item.photo)"
@@ -175,14 +183,17 @@
           loading="lazy"
           :alt="item.alt"
           class="w-full aspect-[4/5] object-cover rounded-xl md:rounded-2xl bg-gray-100"
-        />
+          />
+        </picture>
       </div>
     </div>
 
     <!-- One wide photo beside one plain statement -->
     <div v-if="page.statement" class="max-w-6xl mx-auto px-6 md:px-8">
       <div class="border-t border-gray-200 py-14 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center">
-        <img
+        <picture>
+          <source type="image/webp" :srcset="photoWebp(page.statement.photo, 'wide')" sizes="(min-width: 1152px) 516px, (min-width: 768px) 46vw, 100vw" />
+          <img
           v-bind="photo(page.statement.photo, 'wide')"
           sizes="(min-width: 1152px) 516px, (min-width: 768px) 46vw, 100vw"
           width="2000"
@@ -190,7 +201,8 @@
           loading="lazy"
           :alt="page.statement.alt"
           class="w-full aspect-[3/2] object-cover rounded-2xl md:rounded-3xl bg-gray-100"
-        />
+          />
+        </picture>
         <div>
           <h2 class="text-3xl md:text-4xl lg:text-5xl font-light text-gray-900 tracking-tight leading-tight mb-5">
             {{ page.statement.heading }}
@@ -228,7 +240,9 @@
           </li>
         </ul>
         <div>
-          <img
+          <picture>
+            <source type="image/webp" :srcset="photoWebp(page.cafes.photo, 'wide')" sizes="(min-width: 1024px) 340px, 100vw" />
+            <img
             v-bind="photo(page.cafes.photo, 'wide')"
             sizes="(min-width: 1024px) 340px, 100vw"
             width="2000"
@@ -236,7 +250,8 @@
             loading="lazy"
             :alt="page.cafes.photoAlt"
             class="w-full aspect-[3/2] object-cover rounded-2xl bg-gray-900"
-          />
+            />
+          </picture>
           <p class="mt-4 text-sm text-gray-500 font-light leading-relaxed">{{ page.cafes.next }}</p>
         </div>
       </div>
@@ -309,7 +324,9 @@
           :class="cat.linked ? 'transition-shadow duration-300 hover:shadow-lg focus-visible:shadow-lg' : ''"
         >
           <div class="overflow-hidden">
-            <img
+            <picture>
+              <source type="image/webp" :srcset="photoWebp(cat.card.photo, 'wide')" sizes="(min-width: 1152px) 536px, (min-width: 768px) 46vw, 100vw" />
+              <img
               v-bind="photo(cat.card.photo, 'wide')"
               sizes="(min-width: 1152px) 536px, (min-width: 768px) 46vw, 100vw"
               width="2000"
@@ -318,7 +335,8 @@
               :alt="cat.card.alt"
               class="w-full aspect-[3/2] object-cover"
               :class="cat.linked ? 'transition-transform duration-700 group-hover:scale-[1.03]' : ''"
-            />
+              />
+            </picture>
           </div>
           <div class="p-4 md:p-6">
             <div class="flex items-center justify-between gap-3 mb-1.5">
@@ -435,7 +453,7 @@
 <script setup>
 import { useSanityQuery } from "~/composables/useSanity";
 import { brandCopy } from "~/utils/brands";
-import { brandPages, brandPageIn, brandPageLabels, brandPhoto } from "~/utils/brandPages";
+import { brandPages, brandPageIn, brandPageLabels, brandPhoto, brandPhotoWebp } from "~/utils/brandPages";
 import { TRANSLATED_BRANDS } from "~/utils/locales";
 import { NuxtLink } from "#components";
 import { SITE_URL, pageHead, missingPageHead, jsonLd, breadcrumbLd } from "~/utils/seo";
@@ -501,6 +519,7 @@ const about = computed(() => {
 });
 
 const photo = (name, shape) => brandPhoto(props.brandSlug, name, shape);
+const photoWebp = (name, shape) => brandPhotoWebp(props.brandSlug, name, shape);
 
 // How many products each range holds, by the range's address.
 const itemsIn = computed(() =>
