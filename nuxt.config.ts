@@ -12,6 +12,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     gmailAppPassword: process.env.GMAIL_APP_PASSWORD || "",
     gmailUser: process.env.GMAIL_USER || "",
+    // Turns the gift card balance check on. Only yes or no reaches the browser;
+    // the key itself is read in server/api/gift-card-balance.post.ts.
+    public: { giftCardBalance: Boolean(process.env.PRIME_GIFT_CARD_KEY) },
   },
   app: {
     head: {

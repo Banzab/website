@@ -128,6 +128,12 @@
             <template v-if="balance.state === 'wait'">{{ t.balWait }}</template>
             <span v-else-if="balance.state === 'missing'" class="text-red-700">{{ t.balErr }}</span>
             <span v-else-if="balance.state === 'failed'" class="text-red-700">{{ t.balFail }}</span>
+            <span v-else-if="balance.state === 'limited'" class="text-red-700">{{ t.balLimit }}</span>
+            <span v-else-if="balance.state === 'blocked'" class="text-red-700">{{ t.balBlocked }}</span>
+            <span v-else-if="balance.state === 'not_activated'" class="text-red-700">{{ t.balInactive }}</span>
+            <span v-else-if="balance.state === 'expired'" class="text-red-700">
+              {{ t.balExpired }} <bdi dir="ltr">{{ balance.data.validUntil }}</bdi>
+            </span>
             <template v-else>
               <span class="block text-xs uppercase tracking-[0.12em] text-gray-500">{{ t.balLeft }}</span>
               <span class="block text-3xl font-light tracking-tight my-1" dir="ltr">{{ money(balance.data.balance) }}</span>
@@ -223,9 +229,11 @@ import { SITE_URL, jsonLd } from "~/utils/seo";
 const PATH = "/brands/smoothie-season/gift-card";
 const FILES = "/brands/smoothie-season/gift-card";
 
-// The address that answers a balance request for a card number and PIN. While
-// it is empty the form is shown switched off, with a note to ask the cashier.
-const BALANCE_API = "";
+// The address that answers a balance request (server/api/gift-card-balance.post.ts).
+// It is on once PRIME_GIFT_CARD_KEY is set in the hosting settings and the site is
+// deployed again. Until then the form is shown switched off, with a note to ask
+// the cashier.
+const BALANCE_API = useRuntimeConfig().public.giftCardBalance ? "/api/gift-card-balance" : "";
 
 const { locale, lp, localizedHead } = useLocale();
 const t = computed(() => giftCardText[locale.value.code] || giftCardText.en);
@@ -276,13 +284,19 @@ async function checkBalance() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ card, pin }),
     });
-    if ([401, 403, 404].includes(response.status)) {
+    if (response.status === 404) {
       balance.state = "missing";
+      return;
+    }
+    if (response.status === 429) {
+      balance.state = "limited";
       return;
     }
     if (!response.ok) throw new Error("unavailable");
     balance.data = await response.json();
-    balance.state = "shown";
+    balance.state = ["expired", "blocked", "not_activated"].includes(balance.data.status)
+      ? balance.data.status
+      : "shown";
     cardPin.value = "";
   } catch {
     balance.state = "failed";
